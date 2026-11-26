@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ArticleCta } from '@/components/blog/ArticleCta';
 import { CTA_PRESETS, type CtaPreset } from '@/config/blog';
 import type { Block, Inline } from '@/lib/blog/markdown';
+import { isCrawlBlocked } from '@/lib/robots';
 
 const isExternal = (href: string) => /^https?:\/\//.test(href);
 
@@ -34,7 +35,7 @@ function Inlines({ nodes }: { nodes: Inline[] }) {
                 <Inlines nodes={n.c} />
               </a>
             ) : (
-              <Link key={i} href={n.href}>
+              <Link key={i} href={n.href} rel={isCrawlBlocked(n.href) ? 'nofollow' : undefined}>
                 <Inlines nodes={n.c} />
               </Link>
             );
