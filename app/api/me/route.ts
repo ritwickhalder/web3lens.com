@@ -1,5 +1,6 @@
 import { accountJson, accountOptions } from '@/lib/server/account-http';
 import { accountsConfigured, billingConfigured } from '@/lib/server/env';
+import { isAdminEmail } from '@/lib/server/admin';
 import { currentUser, meFor } from '@/lib/server/session';
 
 /**
@@ -14,7 +15,7 @@ export async function GET(request: Request) {
     if (request.headers.get('authorization')) return accountJson(request, { error: 'Session expired. Sign in again.' }, 401);
     return accountJson(request, { signedIn: false, accounts: true, billing: billingConfigured() });
   }
-  return accountJson(request, { ...(await meFor(who.user)), accounts: true });
+  return accountJson(request, { ...(await meFor(who.user)), ...(isAdminEmail(who.user.email) ? { admin: true } : {}), accounts: true });
 }
 
 export const OPTIONS = accountOptions;

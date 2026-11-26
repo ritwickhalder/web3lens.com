@@ -223,4 +223,33 @@ describe('admin', async () => {
     const audit = await db.select().from(schema.adminActions).where(eq(schema.adminActions.targetUserId, 'joe'));
     assert.deepEqual(audit.map((a) => a.action).sort(), ['override', 'suspend', 'unsuspend']);
   });
+
+  test('user list: search, filters, paging, stats; /api/me flags admins; the owner is always an admin', async () => {
+    await makeUser('boss', false, 'boss@example.com');
+    await makeUser('owner', false, 'GeniusAnalyser@gmail.com');
+    await makeUser('payer', true);
+    await makeUser('joe');
+    const tb = await token('boss');
+    const tj = await token('joe');
+    assert.equal((await users.GET(req('/api/admin/users', { token: tj }))).status, 404);
+    const all = await (await users.GET(req('/api/admin/users', { token: tb }))).json();
+    assert.equal(all.total, 4);
+    assert.equal(all.stats.users, 4);
+    assert.equal(all.stats.paying, 1);
+    assert.equal(all.users.find((u: { id: string }) => u.id === 'payer').paid, 'monthly');
+    const byName = await (await users.GET(req('/api/admin/users?q=JO', { token: tb }))).json();
+    assert.deepEqual(byName.users.map((u: { id: string }) => u.id), ['joe']);
+    const paid = await (await users.GET(req('/api/admin/users?filter=paid', { token: tb }))).json();
+    assert.deepEqual(paid.users.map((u: { id: string }) => u.id), ['payer']);
+    const admins = await (await users.GET(req('/api/admin/users?filter=admins', { token: tb }))).json();
+    assert.deepEqual(admins.users.map((u: { id: string }) => u.id).sort(), ['boss', 'owner']);
+    await user.POST(req('/api/admin/users/joe', { method: 'POST', token: tb, body: { action: 'suspend' } }), p('joe'));
+    const suspended = await (await users.GET(req('/api/admin/users?filter=suspended&page=9', { token: tb }))).json();
+    assert.deepEqual([suspended.page, suspended.users.map((u: { id: string }) => u.id)], [1, ['joe']]);
+    // The bootstrap owner account gets in without being listed in ADMIN_EMAILS.
+    const to = await token('owner');
+    assert.equal((await users.GET(req('/api/admin/users', { token: to }))).status, 200);
+    assert.equal((await (await me.GET(req('/api/me', { token: to }))).json()).admin, true);
+    assert.equal((await (await me.GET(req('/api/me', { token: await token('payer') }))).json()).admin, undefined);
+  });
 });

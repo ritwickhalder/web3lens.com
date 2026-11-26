@@ -116,7 +116,7 @@ All run locally in the browser except live gas and the optional selector lookup.
 | **Crypto Directory** (`/directory`) | 60 YouTube channels, forums, news sites, Facebook groups, Reddit communities and X profiles with type filters and search. |
 | **Learn** (`/blockchain-guide`) | Beginner's guide: 7 questions (blockchain, Bitcoin, buying/selling, mining, wallets, NFTs, DeFi) with illustrations and click-to-load videos. |
 | **Extension page** (`/extension`) | Features and install links for Chrome, Firefox and Edge. |
-| **Navigation** | Search, Tools, Saved, Extension, Directory, Learn, Blog, About, News dropdown (15 outside sources), Markets, Contact; mobile sheet below 1280 px. Footer with donation addresses (copy buttons). |
+| **Navigation** | Grouped header (`HEADER_NAV` in `config/site.ts`): Search, **Tools** menu (developer tools, batch search, block explorers, gas tracker, saved, directory), **Resources** menu (learn, blog, changelog, about, contact), Extension, **News** menu (CoinMarketCap + 15 outside sources); grouped mobile sheet below 1180 px (xl on translated pages). Footer with donation addresses (copy buttons). |
 | **Changelog** (`/changelog`) | Public list of what changed on the site and in the extension, newest first (`content/changelog.ts`; only live features). |
 | **Uninstall survey** (`/uninstall`) | Noindex. Reason + one optional follow-up; stored in `uninstall_feedback` (no user id, email, address or IP; one row per visit), or emailed to the owner while there is no database. Answers and per-reason counts on `/admin`. |
 | **Contact form** | Emails the owner; honeypot, minimum fill time, spam/link checks, per-IP and per-email rate limits. |

@@ -121,4 +121,6 @@ export type MeResponse = {
   checkedAt: string;
   /** Pro can be bought on this deployment (Paddle configured). Until then everyone gets PRE_LAUNCH_LIMITS. */
   billing: boolean;
+  /** The user may open /admin (website only; just shows the link, the admin routes check again). */
+  admin?: boolean;
 };

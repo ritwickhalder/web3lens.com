@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { BLOG_CATEGORIES, COVER_ICON_NAMES, CTA_PRESETS, GUIDES_FOR_PAGE } from '../../config/blog';
-import { EXTENSION_STORES, MAIN_NAV, OTHER_PRODUCTS, PAGES, SITE } from '../../config/site';
+import { EXTENSION_STORES, HEADER_NAV, isNavMenu, MAIN_NAV, OTHER_PRODUCTS, PAGES, SITE } from '../../config/site';
 import { TOOLS } from '../../config/tools';
 import { collectLinks, extractFaq, parseFrontmatter, parseInline, parseMarkdown, slugify, wordCount } from '../../lib/blog/markdown';
 import { adjacentPosts, getAllPosts, relatedPosts } from '../../lib/blog/posts';
@@ -138,5 +138,7 @@ test('blog: related, previous/next and product-page guides are consistent', () =
   }
   for (const [page, list] of Object.entries(GUIDES_FOR_PAGE)) for (const s of list) assert.ok(slugs.has(s), `${page}: unknown guide ${s}`);
   assert.ok(MAIN_NAV.some((l) => l.href === '/blog'), 'Blog is in the main navigation');
+  const header = new Set(HEADER_NAV.flatMap((e) => (isNavMenu(e) ? e.items : [e])).map((l) => l.href));
+  for (const l of MAIN_NAV) assert.ok(header.has(l.href), `${l.href} is in the header menus`);
   assert.ok(PAGES.some((l) => l.href === '/blog'), 'Blog is in the sitemap pages');
 });

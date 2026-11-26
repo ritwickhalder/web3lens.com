@@ -56,6 +56,39 @@ export const MAIN_NAV: NavLink[] = [
 ];
 
 /**
+ * The header groups MAIN_NAV (plus a few deeper pages) into a short bar: plain links and dropdown menus. Every
+ * MAIN_NAV page must appear here (tested), so nothing drops out of the header.
+ */
+export type NavMenu = { label: string; items: NavLink[] };
+export type NavEntry = NavLink | NavMenu;
+export const HEADER_NAV: NavEntry[] = [
+  { label: 'Search', href: '/' },
+  {
+    label: 'Tools',
+    items: [
+      { label: 'Developer tools', href: '/tools' },
+      { label: 'Batch search', href: '/batch' },
+      { label: 'Block explorers', href: '/explorer' },
+      { label: 'Gas tracker', href: '/gas' },
+      { label: 'Saved', href: '/saved' },
+      { label: 'Directory', href: '/directory' },
+    ],
+  },
+  {
+    label: 'Resources',
+    items: [
+      { label: 'Learn', href: '/blockchain-guide' },
+      { label: 'Blog', href: '/blog' },
+      { label: 'Changelog', href: '/changelog' },
+      { label: 'About', href: '/about' },
+      { label: 'Contact', href: '/contact' },
+    ],
+  },
+  { label: 'Extension', href: '/extension' },
+];
+export const isNavMenu = (e: NavEntry): e is NavMenu => 'items' in e;
+
+/**
  * Browser extension store listings. A null `url` falls back to the install steps on /extension (anchor
  * `install-<id>`), so nothing points at a store page that doesn't exist.
  */

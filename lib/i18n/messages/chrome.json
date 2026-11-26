@@ -44,7 +44,11 @@
   "Everyday web developer utilities": "Alltägliche Tools für Webentwickler",
   "Search the Wayback Machine and more web archives": "Die Wayback Machine und weitere Webarchive durchsuchen",
   "Edit text, CSS and HTML on any webpage visually": "Text, CSS und HTML auf jeder Webseite visuell bearbeiten",
-  "Language": "Sprache"
+  "Language": "Sprache",
+  "Resources": "Ressourcen",
+  "Developer tools": "Entwickler-Tools",
+  "Block explorers": "Block-Explorer",
+  "Gas tracker": "Gas-Tracker"
  },
  "es": {
   "News": "Noticias",
@@ -91,7 +95,11 @@
   "Everyday web developer utilities": "Utilidades diarias para desarrolladores web",
   "Search the Wayback Machine and more web archives": "Busca en Wayback Machine y otros archivos web",
   "Edit text, CSS and HTML on any webpage visually": "Edita texto, CSS y HTML en cualquier página web de forma visual",
-  "Language": "Idioma"
+  "Language": "Idioma",
+  "Resources": "Recursos",
+  "Developer tools": "Herramientas para desarrolladores",
+  "Block explorers": "Exploradores de bloques",
+  "Gas tracker": "Rastreador de gas"
  },
  "fr": {
   "News": "Actualités",
@@ -138,7 +146,11 @@
   "Everyday web developer utilities": "Utilitaires quotidiens pour développeurs web",
   "Search the Wayback Machine and more web archives": "Cherchez dans la Wayback Machine et d’autres archives web",
   "Edit text, CSS and HTML on any webpage visually": "Modifiez visuellement le texte, le CSS et le HTML de n’importe quelle page",
-  "Language": "Langue"
+  "Language": "Langue",
+  "Resources": "Ressources",
+  "Developer tools": "Outils pour développeurs",
+  "Block explorers": "Explorateurs de blocs",
+  "Gas tracker": "Suivi du gas"
  },
  "it": {
   "News": "Notizie",
@@ -185,7 +197,11 @@
   "Everyday web developer utilities": "Utility quotidiane per sviluppatori web",
   "Search the Wayback Machine and more web archives": "Cerca nella Wayback Machine e in altri archivi web",
   "Edit text, CSS and HTML on any webpage visually": "Modifica testo, CSS e HTML di qualsiasi pagina in modo visuale",
-  "Language": "Lingua"
+  "Language": "Lingua",
+  "Resources": "Risorse",
+  "Developer tools": "Strumenti per sviluppatori",
+  "Block explorers": "Block explorer",
+  "Gas tracker": "Monitor del gas"
  },
  "pt-BR": {
   "News": "Notícias",
@@ -232,7 +248,11 @@
   "Everyday web developer utilities": "Utilitários do dia a dia para desenvolvedores web",
   "Search the Wayback Machine and more web archives": "Pesquise na Wayback Machine e em outros arquivos da web",
   "Edit text, CSS and HTML on any webpage visually": "Edite texto, CSS e HTML de qualquer página visualmente",
-  "Language": "Idioma"
+  "Language": "Idioma",
+  "Resources": "Recursos",
+  "Developer tools": "Ferramentas para desenvolvedores",
+  "Block explorers": "Exploradores de blocos",
+  "Gas tracker": "Monitor de gas"
  },
  "nl": {
   "News": "Nieuws",
@@ -279,7 +299,11 @@
   "Everyday web developer utilities": "Dagelijkse hulpmiddelen voor webontwikkelaars",
   "Search the Wayback Machine and more web archives": "Doorzoek de Wayback Machine en meer webarchieven",
   "Edit text, CSS and HTML on any webpage visually": "Tekst, CSS en HTML visueel bewerken op elke webpagina",
-  "Language": "Taal"
+  "Language": "Taal",
+  "Resources": "Bronnen",
+  "Developer tools": "Ontwikkelaarstools",
+  "Block explorers": "Blockexplorers",
+  "Gas tracker": "Gastracker"
  },
  "pl": {
   "News": "Wiadomości",
@@ -326,7 +350,11 @@
   "Everyday web developer utilities": "Codzienne narzędzia dla web developerów",
   "Search the Wayback Machine and more web archives": "Przeszukuj Wayback Machine i inne archiwa internetu",
   "Edit text, CSS and HTML on any webpage visually": "Wizualnie edytuj tekst, CSS i HTML na dowolnej stronie",
-  "Language": "Język"
+  "Language": "Język",
+  "Resources": "Zasoby",
+  "Developer tools": "Narzędzia deweloperskie",
+  "Block explorers": "Eksploratory bloków",
+  "Gas tracker": "Monitor opłat gas"
  },
  "tr": {
   "News": "Haberler",
@@ -373,7 +401,11 @@
   "Everyday web developer utilities": "Web geliştiricileri için günlük araçlar",
   "Search the Wayback Machine and more web archives": "Wayback Machine'i ve diğer web arşivlerini arayın",
   "Edit text, CSS and HTML on any webpage visually": "Her web sayfasında metni, CSS'i ve HTML'i görsel olarak düzenleyin",
-  "Language": "Dil"
+  "Language": "Dil",
+  "Resources": "Kaynaklar",
+  "Developer tools": "Geliştirici araçları",
+  "Block explorers": "Blok gezginleri",
+  "Gas tracker": "Gas takibi"
  },
  "ru": {
   "News": "Новости",
@@ -420,7 +452,11 @@
   "Everyday web developer utilities": "Повседневные утилиты для веб-разработчиков",
   "Search the Wayback Machine and more web archives": "Поиск в Wayback Machine и других веб-архивах",
   "Edit text, CSS and HTML on any webpage visually": "Визуальная правка текста, CSS и HTML на любой странице",
-  "Language": "Язык"
+  "Language": "Язык",
+  "Resources": "Ресурсы",
+  "Developer tools": "Инструменты разработчика",
+  "Block explorers": "Обозреватели блоков",
+  "Gas tracker": "Трекер газа"
  },
  "id": {
   "News": "Berita",
@@ -467,7 +503,11 @@
   "Everyday web developer utilities": "Utilitas harian untuk pengembang web",
   "Search the Wayback Machine and more web archives": "Cari di Wayback Machine dan arsip web lainnya",
   "Edit text, CSS and HTML on any webpage visually": "Edit teks, CSS, dan HTML di halaman web mana pun secara visual",
-  "Language": "Bahasa"
+  "Language": "Bahasa",
+  "Resources": "Sumber daya",
+  "Developer tools": "Alat pengembang",
+  "Block explorers": "Penjelajah blok",
+  "Gas tracker": "Pelacak gas"
  },
  "vi": {
   "News": "Tin tức",
@@ -514,7 +554,11 @@
   "Everyday web developer utilities": "Tiện ích hằng ngày cho nhà phát triển web",
   "Search the Wayback Machine and more web archives": "Tìm trên Wayback Machine và các kho lưu trữ web khác",
   "Edit text, CSS and HTML on any webpage visually": "Chỉnh sửa trực quan văn bản, CSS và HTML trên mọi trang web",
-  "Language": "Ngôn ngữ"
+  "Language": "Ngôn ngữ",
+  "Resources": "Tài nguyên",
+  "Developer tools": "Công cụ cho nhà phát triển",
+  "Block explorers": "Trình khám phá khối",
+  "Gas tracker": "Theo dõi phí gas"
  },
  "ja": {
   "News": "ニュース",
@@ -561,7 +605,11 @@
   "Everyday web developer utilities": "Web 開発者のための日常ツール",
   "Search the Wayback Machine and more web archives": "Wayback Machine などのウェブアーカイブを検索",
   "Edit text, CSS and HTML on any webpage visually": "どのウェブページのテキスト・CSS・HTML もビジュアルに編集",
-  "Language": "言語"
+  "Language": "言語",
+  "Resources": "リソース",
+  "Developer tools": "開発者ツール",
+  "Block explorers": "ブロックエクスプローラー",
+  "Gas tracker": "ガストラッカー"
  },
  "ko": {
   "News": "뉴스",
@@ -608,7 +656,11 @@
   "Everyday web developer utilities": "웹 개발자를 위한 일상 도구",
   "Search the Wayback Machine and more web archives": "Wayback Machine 및 기타 웹 아카이브 검색",
   "Edit text, CSS and HTML on any webpage visually": "모든 웹페이지의 텍스트, CSS, HTML을 시각적으로 편집",
-  "Language": "언어"
+  "Language": "언어",
+  "Resources": "리소스",
+  "Developer tools": "개발자 도구",
+  "Block explorers": "블록 탐색기",
+  "Gas tracker": "가스 추적기"
  },
  "zh-CN": {
   "News": "新闻",
@@ -655,7 +707,11 @@
   "Everyday web developer utilities": "面向 Web 开发者的日常工具",
   "Search the Wayback Machine and more web archives": "搜索 Wayback Machine 及更多网页存档",
   "Edit text, CSS and HTML on any webpage visually": "可视化编辑任意网页的文字、CSS 和 HTML",
-  "Language": "语言"
+  "Language": "语言",
+  "Resources": "资源",
+  "Developer tools": "开发者工具",
+  "Block explorers": "区块浏览器",
+  "Gas tracker": "Gas 追踪"
  },
  "zh-TW": {
   "News": "新聞",
@@ -702,6 +758,10 @@
   "Everyday web developer utilities": "面向 Web 開發者的日常工具",
   "Search the Wayback Machine and more web archives": "搜尋 Wayback Machine 及更多網頁存檔",
   "Edit text, CSS and HTML on any webpage visually": "視覺化編輯任意網頁的文字、CSS 和 HTML",
-  "Language": "語言"
+  "Language": "語言",
+  "Resources": "資源",
+  "Developer tools": "開發者工具",
+  "Block explorers": "區塊瀏覽器",
+  "Gas tracker": "Gas 追蹤"
  }
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  UserGear,
   ArrowClockwise,
   ArrowRight,
   ArrowSquareOut,
@@ -196,6 +197,11 @@ function Hero({ me, onError }: { me: MeResponse; onError: (e: string | null) => 
             <button type="button" className={ghost} onClick={() => signOut().catch((e: Error) => onError(e.message))}>
               <SignOut aria-hidden weight="bold" className="size-4" /> Sign out
             </button>
+            {me.admin && (
+              <Link href="/admin" className={ghost}>
+                <UserGear aria-hidden weight="bold" className="size-4" /> Admin
+              </Link>
+            )}
           </div>
         </div>
         <LensArt className="hidden w-[min(100%,26rem)] justify-self-end lg:block" />

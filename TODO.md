@@ -102,7 +102,7 @@ nothing. Check who it would email with `/api/cron/emails?dryRun=1` (same `Author
    | Name | Value |
    |---|---|
    | `CRON_SECRET` | a random secret (command above) |
-   | `ADMIN_EMAILS` | your Google email (several: comma-separated) |
+   | `ADMIN_EMAILS` | optional: extra admins (comma-separated); the owner's Google account is built in |
 
 2. [ ] Alert emails use the same mail settings as your contact form (`SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`,
        `SMTP_FROM`). If the contact form already sends mail, nothing to do. Tip: use a sender address on web3lens.com
