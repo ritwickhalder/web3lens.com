@@ -1,6 +1,7 @@
 'use client';
 
 import { CheckCircle, GoogleLogo, PuzzlePiece, Warning } from '@phosphor-icons/react/dist/ssr';
+import Link from 'next/link';
 import { useState, useSyncExternalStore } from 'react';
 import { btnCls, ErrorText, ghostBtnCls, Panel } from '@/components/tools/ui';
 import { accountCall, accountStore, signInWithGoogle } from '@/lib/client/account';
@@ -65,9 +66,9 @@ export function ConnectPanel({ code }: { code: string }) {
           >
             <PuzzlePiece aria-hidden weight="bold" className="size-4" /> {state === 'busy' ? 'Approving…' : `Approve as ${account.me.user.email}`}
           </button>
-          <a href="/account" className={ghostBtnCls}>
+          <Link href="/account" className={ghostBtnCls}>
             Not you? Manage account
-          </a>
+          </Link>
         </div>
       )}
       {error && <div className="mt-3"><ErrorText>{error}</ErrorText></div>}
