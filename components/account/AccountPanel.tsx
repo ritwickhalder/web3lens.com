@@ -546,6 +546,52 @@ function Row({ icon: I, label, children }: { icon: Icon; label: string; children
   );
 }
 
+/** Promotional emails on/off: the same opt-out as the link at the bottom of those emails. */
+function PromoEmails() {
+  // null until loaded: the switch stays disabled rather than guessing.
+  const [on, setOn] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    accountCall<{ promoEmails: boolean }>('/api/account/email', 'GET')
+      .then((r) => setOn(r.promoEmails))
+      .catch(() => setError('Could not load this setting.'));
+  }, []);
+  const toggle = async () => {
+    if (on === null) return;
+    setBusy(true);
+    setError(null);
+    try {
+      setOn((await accountCall<{ promoEmails: boolean }>('/api/account/email', 'PATCH', { promoEmails: !on })).promoEmails);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not save that.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Card icon={EnvelopeSimple} title="Promotional emails" sub="Pro offers and checkout reminders. Account emails always arrive.">
+      <div className="flex items-center justify-between gap-4">
+        <span className="text-sm font-semibold text-muted" aria-live="polite">
+          {on === null ? 'Loading…' : on ? 'You get promotional emails.' : "You're unsubscribed from all promotional emails."}
+        </span>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={on === true}
+          aria-label="Promotional emails"
+          disabled={on === null || busy}
+          onClick={() => void toggle()}
+          className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border border-line-strong transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50 ${on ? 'bg-accent' : 'bg-ink-3'}`}
+        >
+          <span className={`pointer-events-none mt-px inline-block size-6 rounded-full bg-fg shadow transition-transform ${on ? 'translate-x-5' : 'translate-x-0.5'}`} />
+        </button>
+      </div>
+      {error && <ErrorText>{error}</ErrorText>}
+    </Card>
+  );
+}
+
 function Details({ me }: { me: MeResponse }) {
   const trial = me.trial.status === 'active' ? `Active until ${fmtDate(me.trial.endsAt)}` : me.trial.status === 'used' ? 'Used' : 'Available';
   const source = { paddle: 'Subscription', admin: 'Granted', trial: 'Free trial', none: 'Free' }[me.source];
@@ -924,6 +970,7 @@ export function AccountPanel() {
         <aside className="min-w-0 space-y-4 xl:col-span-4">
           <Details me={me} />
           <Sessions list={sessions} reload={loadSessions} onError={setError} />
+          <PromoEmails />
           <ThisBrowser me={me} />
           <Privacy />
           <DangerZone me={me} />

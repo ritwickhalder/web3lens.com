@@ -59,13 +59,27 @@ export function verifyEmailUnsubscribe(token: string): string | null {
   return expected.length === got.length && timingSafeEqual(expected, got) ? id : null;
 }
 
+/** RFC 8058 one-click target (List-Unsubscribe header): mail clients POST here and it opts out directly. */
 export const unsubscribeUrl = (userId: string, base = serverEnv.authUrl) => `${base}/api/email/unsubscribe?t=${encodeURIComponent(emailUnsubscribeToken(userId))}`;
+
+/** The footer link people click: a page that asks for one confirm click (link scanners prefetch email links). */
+export const unsubscribePageUrl = (userId: string, base = serverEnv.authUrl) => `${base}/unsubscribe?t=${encodeURIComponent(emailUnsubscribeToken(userId))}`;
 
 export async function optOut(userId: string): Promise<boolean> {
   const [u] = await getDb().select({ id: schema.user.id }).from(schema.user).where(eq(schema.user.id, userId)).limit(1);
   if (!u) return false;
   await getDb().insert(schema.emailOptOuts).values({ userId }).onConflictDoNothing();
   return true;
+}
+
+/** Account-page switch back on: removes the opt-out row. */
+export async function optIn(userId: string): Promise<void> {
+  await getDb().delete(schema.emailOptOuts).where(eq(schema.emailOptOuts.userId, userId));
+}
+
+export async function isOptedOut(userId: string): Promise<boolean> {
+  const [r] = await getDb().select({ userId: schema.emailOptOuts.userId }).from(schema.emailOptOuts).where(eq(schema.emailOptOuts.userId, userId)).limit(1);
+  return !!r;
 }
 
 /* ---- Checkout intents ---- */
@@ -164,6 +178,7 @@ const PRO_PERKS = [
 export function renderLifecycleEmail(c: Pick<Candidate, 'userId' | 'email' | 'name' | 'kind' | 'plan'>, base = serverEnv.authUrl): OutgoingMail {
   const hi = firstName(c.name) ? `Hi ${firstName(c.name)},` : 'Hi,';
   const unsub = unsubscribeUrl(c.userId, base);
+  const unsubPage = unsubscribePageUrl(c.userId, base);
   const pricing = `${base}/pricing?utm_source=email&utm_medium=email&utm_campaign=${c.kind === 'nudge' ? 'still_on_free' : c.kind}`;
   let subject: string;
   let lead: string[];
@@ -190,14 +205,14 @@ export function renderLifecycleEmail(c: Pick<Candidate, 'userId' | 'email' | 'na
     c.kind === 'checkout_recovery'
       ? "You're getting this one-time reminder because you opened a checkout while signed in. If you've already upgraded, thank you, and please ignore it."
       : "You're getting this because you have a Web3Lens account.";
-  const text = [hi, '', ...lead, ...(perks ? ['', ...PRO_PERKS.map((p) => `• ${p}`)] : []), '', `${cta}: ${pricing}`, '', `— ${SITE.name}`, '', why, `Unsubscribe from these emails: ${unsub}`].join('\n');
+  const text = [hi, '', ...lead, ...(perks ? ['', ...PRO_PERKS.map((p) => `• ${p}`)] : []), '', `${cta}: ${pricing}`, '', `— ${SITE.name}`, '', why, `Unsubscribe from all promotional emails: ${unsubPage}`].join('\n');
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#0f1d2b;max-width:560px">
 <p>${escapeHtml(hi)}</p>
 ${lead.map((l) => `<p>${escapeHtml(l)}</p>`).join('\n')}
 ${perks ? `<ul>${PRO_PERKS.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}</ul>` : ''}
 <p><a href="${escapeHtml(pricing)}" style="display:inline-block;background:#0a7f99;color:#ffffff;text-decoration:none;font-weight:bold;padding:10px 18px;border-radius:6px">${escapeHtml(cta)} →</a></p>
 <p>— ${escapeHtml(SITE.name)}</p>
-<p style="color:#5b6b7a;font-size:12px">${escapeHtml(why)}<br><a href="${escapeHtml(unsub)}" style="color:#5b6b7a">Unsubscribe from these emails</a></p>
+<p style="color:#5b6b7a;font-size:12px">${escapeHtml(why)}<br><a href="${escapeHtml(unsubPage)}" style="color:#5b6b7a">Unsubscribe from all promotional emails</a></p>
 </div>`;
   return {
     from: `${SITE.name} <${mailSender()}>`,
