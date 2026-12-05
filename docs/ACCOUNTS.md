@@ -135,6 +135,7 @@ curl -H "x-api-key: w3l_XXXXXXXX_…" "https://web3lens.com/api/v1/detect?q=vita
 | Portfolio (Pro) | `/portfolio` (client) | Saved EVM addresses through `/api/batch/balances` (quota counted); native coins only; unavailable chains are shown, never summed as zero. |
 | Admin | `/admin`, `/api/admin/users`, `/api/admin/users/:id` | The owner's account (`BOOTSTRAP_ADMIN_EMAILS` in `lib/server/admin.ts`) plus `ADMIN_EMAILS`, 404 for everyone else. Headline stats; every user (newest first, 50 a page) with search by email or name and filters (paying, granted Pro, suspended, admins); opening a user shows plan, subscriptions, usage, sessions and audit trail. `/api/me` returns `admin: true` for admins so `/account` shows an Admin button. Overrides, suspend (also ends sessions), sign out everywhere; every action in `admin_actions`. Also lists uninstall-survey answers. |
 | Product emails | `GET /api/cron/emails` (daily), `lib/server/lifecycle-mail.ts`; `/api/email/unsubscribe?t=` | Off until billing is configured and SMTP is set. Abandoned-checkout reminder (a `/api/billing/prepare` call 2–36 h ago, still Free; once per 30 days), "trial ended" email (trial ended in the last 7 days; first), "Still on Free?" nudge (account 3–180 days, once per 30 days, held 3 days after a reminder, 25 a day). Never to admins, suspended, unverified or unsubscribed accounts; a forced-Free override is left alone. Log: `lifecycle_emails`; opt-outs: `email_opt_outs`; intents: `checkout_intents` (pruned after 30 days). |
+| New-sale email (owner) | Paddle webhook → `lib/server/payment-notify.ts`; resend in `GET /api/cron/emails` | One email per new purchase (first subscription payment, `origin` web/api, or a lifetime purchase; not renewals) to `PAYMENT_NOTIFY_TO` (comma separated; default centpagecom@gmail.com, the same name in all the owner's sites). Claimed in `payment_notifications` before SMTP; a failed or skipped send is resent by the next delivery of the same transaction and by the daily cron (last 7 days); if the table can't be written the email is sent anyway. |
 | Welcome email | Better Auth `user.create.after` → `lib/server/welcome-mail.ts` | Once per new account, through the contact form's SMTP settings. Best effort: no SMTP → skipped; a failed send is logged and never blocks sign-in. Mentions the Pro trial only when billing is configured. |
 
 How a check decides (`lib/server/watch.ts` `diffWatch`): EVM — a higher nonce is "sent", otherwise a higher balance is
@@ -197,7 +198,7 @@ Phase 3: `watches`, `alerts` (Vercel cron), portfolio snapshots.
    notification destination `https://web3lens.com/api/webhooks/paddle` for `subscription.*`, `transaction.completed`,
    `adjustment.created`, `adjustment.updated`. Set `PADDLE_WEBHOOK_SECRET`, `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN`,
    `NEXT_PUBLIC_PADDLE_ENV`, `NEXT_PUBLIC_PADDLE_PRICE_{MONTHLY,YEARLY,LIFETIME}`. Approve web3lens.com as a
-   checkout domain.
+   checkout domain. Optionally `PAYMENT_NOTIFY_TO` for the owner's new-sale email (default centpagecom@gmail.com).
 4. Dev extensions: add unpacked Chromium ids to `EXTRA_EXTENSION_IDS` (Firefox origins are random per install and
    accepted by pattern).
 

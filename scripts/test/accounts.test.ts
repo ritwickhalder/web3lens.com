@@ -44,7 +44,7 @@ after(async () => {
 });
 
 async function reset() {
-  await db.execute(sql`truncate "user", subscriptions, webhook_events, trial_claims, usage_counters, extension_pairings, verification cascade`);
+  await db.execute(sql`truncate "user", subscriptions, webhook_events, payment_notifications, trial_claims, usage_counters, extension_pairings, verification cascade`);
 }
 
 async function makeUser(id: string, email = `${id}@example.com`) {
@@ -313,6 +313,101 @@ describe('Paddle webhook', async () => {
     assert.equal(await plan(), 'free');
     await applyPaddleEvent(subscriptionStore, event('adjustment.created', { status: 'approved', action: 'chargeback_reverse', transaction_id: 'txn_9' }), PRICES);
     assert.equal(await plan(), 'lifetime');
+  });
+
+  describe('owner new-sale email', async () => {
+    const { setMailerForTests } = await import('../../lib/server/mailer');
+    const { paymentNotifyRecipients, resendUnsentPaymentNotifications } = await import('../../lib/server/payment-notify');
+    type Mail = { to: string; subject: string; text: string };
+    const sent: Mail[] = [];
+    let failNext = 0;
+    beforeEach(() => {
+      sent.length = 0;
+      failNext = 0;
+      delete process.env.PAYMENT_NOTIFY_TO;
+      setMailerForTests({
+        sendMail: async (m) => {
+          if (failNext > 0) {
+            failNext--;
+            throw new Error('SMTP down');
+          }
+          sent.push(m);
+        },
+      });
+    });
+    after(() => setMailerForTests(undefined));
+
+    const firstPayment = (o: Record<string, unknown> = {}) => ({
+      id: 'txn_new',
+      origin: 'web',
+      subscription_id: 'sub_01',
+      customer_id: 'ctm_1',
+      currency_code: 'USD',
+      custom_data: { userId: 'buyer' },
+      items: [{ price: { id: PRICES.monthly } }],
+      details: { totals: { grand_total: '900' } },
+      ...o,
+    });
+    const deliver = async (data: Record<string, unknown>) => {
+      const body = JSON.stringify(event('transaction.completed', data));
+      return (await post(body, sign(body))).json();
+    };
+
+    test('recipients: PAYMENT_NOTIFY_TO, comma separated, else centpagecom@gmail.com', () => {
+      assert.deepEqual(paymentNotifyRecipients(), ['centpagecom@gmail.com']);
+      process.env.PAYMENT_NOTIFY_TO = ' A@example.com, b@example.com,a@example.com';
+      assert.deepEqual(paymentNotifyRecipients(), ['a@example.com', 'b@example.com']);
+      process.env.PAYMENT_NOTIFY_TO = 'typo';
+      assert.deepEqual(paymentNotifyRecipients(), ['centpagecom@gmail.com'], 'an unusable value never means "nobody"');
+    });
+
+    test('one email per new purchase, none for renewals or other products', async () => {
+      await makeUser('buyer');
+      assert.equal((await deliver(firstPayment())).notified, 'sent');
+      assert.equal(sent.length, 1);
+      assert.equal(sent[0].to, 'centpagecom@gmail.com');
+      assert.match(sent[0].subject, /Pro Monthly, 9\.00 USD/);
+      assert.match(sent[0].text, /buyer@example\.com/);
+      // The same transaction again (Paddle sends a new event id on a re-delivery of the sale) sends nothing.
+      assert.equal((await deliver(firstPayment())).notified, 'duplicate');
+      assert.equal((await deliver(firstPayment({ id: 'txn_renew', origin: 'subscription_recurring' }))).notified, undefined);
+      assert.equal((await deliver(firstPayment({ id: 'txn_other', items: [{ price: { id: 'pri_other_product' } }] }))).notified, undefined);
+      assert.equal(sent.length, 1);
+      // A lifetime purchase is a new sale too.
+      assert.equal((await deliver(firstPayment({ id: 'txn_life', subscription_id: null, items: [{ price: { id: PRICES.lifetime } }] }))).notified, 'sent');
+      assert.match(sent[1].subject, /Lifetime/);
+    });
+
+    test('a failed send is retried by the cron exactly once', async () => {
+      await makeUser('buyer');
+      failNext = 1;
+      assert.equal((await deliver(firstPayment())).notified, 'failed');
+      assert.equal(sent.length, 0);
+      assert.equal(await resendUnsentPaymentNotifications(), 1);
+      assert.equal(sent.length, 1);
+      assert.equal(await resendUnsentPaymentNotifications(), 0);
+      assert.equal((await deliver(firstPayment())).notified, 'duplicate');
+      assert.equal(sent.length, 1);
+    });
+
+    test('without SMTP the sale is kept and sent once SMTP works', async () => {
+      await makeUser('buyer');
+      setMailerForTests(null);
+      assert.equal((await deliver(firstPayment())).notified, 'skipped');
+      setMailerForTests({ sendMail: async (m) => void sent.push(m) });
+      assert.equal(await resendUnsentPaymentNotifications(), 1);
+      assert.equal(sent.length, 1);
+    });
+
+    test('a fresh pending claim is left to the webhook; an old one is resent', async () => {
+      const now = new Date();
+      await db.insert(schema.paymentNotifications).values([
+        { paddleId: 'txn_fresh', plan: 'monthly', occurredAt: now, createdAt: new Date(now.getTime() - 60_000) },
+        { paddleId: 'txn_stuck', plan: 'yearly', occurredAt: now, createdAt: new Date(now.getTime() - 3_600_000) },
+      ]);
+      assert.equal(await resendUnsentPaymentNotifications(now), 1);
+      assert.match(sent[0].subject, /Pro Yearly/);
+    });
   });
 
   test('refund of a subscription charge ends that period, even if a late subscription event arrives', async () => {

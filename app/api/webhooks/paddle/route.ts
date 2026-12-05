@@ -1,11 +1,13 @@
 import { applyPaddleEvent, isPaddleEvent, verifyPaddleSignature } from '@/lib/server/paddle';
 import { billingConfigured, serverEnv } from '@/lib/server/env';
+import { notifyNewPurchase } from '@/lib/server/payment-notify';
 import { subscriptionStore } from '@/lib/server/stores';
 
 /**
  * Paddle Billing webhook. Signature-verified with a replay window, idempotent by event id, order-safe, and other
  * products on the shared Paddle account are ignored. A failed apply answers 500 so Paddle retries it.
  * Subscribe the destination to: subscription.*, transaction.completed, adjustment.created, adjustment.updated.
+ * A new purchase also emails the owner (lib/server/payment-notify.ts, PAYMENT_NOTIFY_TO).
  */
 export async function POST(request: Request) {
   if (!billingConfigured()) return Response.json({ error: 'Billing is not configured' }, { status: 503 });
@@ -23,7 +25,10 @@ export async function POST(request: Request) {
   if (!isPaddleEvent(event)) return Response.json({ error: 'Not a Paddle event' }, { status: 400 });
   try {
     const result = await applyPaddleEvent(subscriptionStore, event, serverEnv.prices);
-    return Response.json({ ok: true, result });
+    // The owner's "new sale" email (deduplicated by transaction, never throws). Also on 'duplicate', so a retry
+    // can still send one an earlier delivery failed to.
+    const notified = await notifyNewPurchase(event, serverEnv.prices);
+    return Response.json({ ok: true, result, ...(notified === 'ignored' ? {} : { notified }) });
   } catch (e) {
     console.error('[paddle] applying', event.event_id, event.event_type, 'failed:', e instanceof Error ? e.message : e);
     return Response.json({ error: 'Could not apply the event; retry' }, { status: 500 });

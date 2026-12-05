@@ -395,6 +395,32 @@ export const emailOptOuts = pgTable('email_opt_outs', {
   createdAt: ts('created_at').notNull().defaultNow(),
 });
 
+/**
+ * One row per new purchase the owner is emailed about (lib/server/payment-notify.ts), keyed by the Paddle
+ * transaction id. Claimed ('pending') before SMTP so webhook retries can't send twice; 'failed' and 'skipped' rows
+ * are resent by the daily email cron, so a sale is never missed because SMTP was down for a moment.
+ */
+export const paymentNotifications = pgTable(
+  'payment_notifications',
+  {
+    paddleId: text('paddle_id').primaryKey(),
+    // Display only (no foreign key): an unknown or deleted account must not stop the email.
+    userId: text('user_id'),
+    customerId: text('customer_id'),
+    plan: text('plan').notNull(),
+    amount: text('amount'),
+    occurredAt: ts('occurred_at').notNull(),
+    status: text('status', { enum: ['pending', 'sent', 'failed', 'skipped'] }).notNull().default('pending'),
+    error: text('error'),
+    createdAt: ts('created_at').notNull().defaultNow(),
+    sentAt: ts('sent_at'),
+  },
+  (t) => [
+    index('payment_notifications_created_idx').on(t.createdAt),
+    check('payment_notifications_status_ck', sql`${t.status} in ('pending','sent','failed','skipped')`),
+  ],
+);
+
 export const LIFECYCLE_EMAIL_KINDS = ['nudge', 'trial_ended', 'checkout_recovery', 'test'] as const;
 
 /**
