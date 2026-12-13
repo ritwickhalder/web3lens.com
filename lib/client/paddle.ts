@@ -5,6 +5,7 @@
  */
 import type { Paddle } from '@paddle/paddle-js';
 import { accountCall } from '@/lib/client/account';
+import { factsFromPaddlePrice, resolveCheckoutDiscountCode, type CheckoutPriceFacts } from '@/lib/getstarted-discount';
 
 export const PADDLE_PUBLIC = {
   token: process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN ?? '',
@@ -28,14 +29,39 @@ export function loadPaddle() {
 
 export type PlanChoice = 'monthly' | 'yearly' | 'lifetime';
 
+const factsCache = new Map<string, Promise<CheckoutPriceFacts | null>>();
+
+/**
+ * What Paddle says a price is (list amount, currency, billing cycle), asked once per price. Never throws and gives up
+ * after a few seconds: the checkout then opens without the GETSTARTED discount rather than not at all.
+ */
+function paddlePriceFacts(p: Paddle, priceId: string): Promise<CheckoutPriceFacts | null> {
+  let facts = factsCache.get(priceId);
+  if (!facts) {
+    facts = Promise.race([
+      p.PricePreview({ items: [{ priceId, quantity: 1 }] }).then((r) => factsFromPaddlePrice(r.data.details.lineItems.find((li) => li.price.id === priceId)?.price)),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 4000)),
+    ]).catch(() => null);
+    // A failed lookup is not remembered: the next click asks again.
+    void facts.then((f) => {
+      if (!f) factsCache.delete(priceId);
+    });
+    factsCache.set(priceId, facts);
+  }
+  return facts;
+}
+
 export async function openCheckout(plan: PlanChoice): Promise<void> {
   const prep = await accountCall<{ priceId: string; email: string; customData: Record<string, string> }>('/api/billing/prepare', 'POST', { plan });
   const p = await loadPaddle();
   if (!p) throw new Error('The checkout could not load. Check your connection or ad blocker and try again.');
+  // GETSTARTED (10% off) only when Paddle reports this price as exactly $2.99 USD every month (lib/getstarted-discount.ts).
+  const checkoutDiscount = resolveCheckoutDiscountCode(await paddlePriceFacts(p, prep.priceId), null);
   p.Checkout.open({
     items: [{ priceId: prep.priceId, quantity: 1 }],
     customer: { email: prep.email },
     customData: prep.customData,
+    ...(checkoutDiscount ? { discountCode: checkoutDiscount } : {}),
     settings: { displayMode: 'overlay', theme: document.documentElement.dataset.theme === 'light' ? 'light' : 'dark', successUrl: `${window.location.origin}/account?purchased=1` },
   });
 }

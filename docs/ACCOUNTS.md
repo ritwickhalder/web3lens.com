@@ -69,6 +69,15 @@ untouched, and turning online lookups off pauses the account too.
 Paddle Billing on the account shared by the author's sites (prices from env; prices of other products are ignored).
 Plans: monthly, yearly, lifetime (one-time), plus a 7-day card-free trial handled by Web3Lens itself.
 
+**GETSTARTED auto-discount** (2026-12-13): `openCheckout` (`lib/client/paddle.ts`, used by `/pricing` and `/account`)
+asks Paddle.js `PricePreview` what the price is and, only when Paddle reports exactly $2.99 USD every 1 month, opens the
+checkout with discount code `GETSTARTED` (10% off) pre-applied (`lib/getstarted-discount.ts`). Yearly, lifetime and any
+other amount never get it; if Paddle can't be asked within 4 s the checkout opens without it. Prices stay tax-exclusive
+(Paddle adds tax on the discounted amount). One discount per checkout. Renewals follow the discount's "recurring"
+setting in Paddle; subscription and entitlement handling is unchanged. Create the `GETSTARTED` discount in Paddle
+(percentage 10, enabled for checkout, restricted to the monthly price). Off switch: `NEXT_PUBLIC_GETSTARTED_DISCOUNT=off`.
+Read-only live check: `PADDLE_API_KEY=… node scripts/verify-getstarted-discount.mjs --eligible <monthly> --ineligible <yearly>,<lifetime>`.
+
 | Event | Effect |
 |---|---|
 | `subscription.created/activated/updated/resumed` (active, trialing) | Pro until `current_billing_period.ends_at`. |
