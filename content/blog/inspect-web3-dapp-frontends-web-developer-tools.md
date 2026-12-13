@@ -1,7 +1,7 @@
 ---
 title: "Inspect and Debug Web3 dApp Frontends with Web Developer Tools"
 seoTitle: "Inspect and Debug Web3 dApp Frontends in Your Browser"
-description: Debug dApp frontends, format RPC and API JSON, check metadata and storage, and test responsive layouts with 500+ in-browser tools, plus Web3Lens decoders.
+description: Debug dApp frontends, format RPC and API JSON, check metadata and storage, and test responsive layouts with 700+ in-browser tools, plus Web3Lens decoders.
 category: developer-tools
 tags: [web developer tools, dapp, debugging, json formatter, devtools, browser extension, web3]
 date: 2026-11-06
@@ -11,7 +11,7 @@ order: 19
 related: [web3lens-developer-tools-guide, multichain-blockchain-explorer-for-developers, find-and-investigate-blockchain-transactions]
 ---
 
-A decentralised app is still a website. Behind the wallet button is ordinary HTML, CSS, JavaScript, network requests and storage, and most bugs and many risks live in that ordinary layer: a broken layout on a phone, an API response nobody can read, a missing meta tag that ruins link previews, a script that behaves differently without JavaScript. This guide shows how [Web Developer Tools](https://webdevelopertools.dev/), a free extension with 500+ tools for Chrome, Firefox and Edge, speeds up that work, and where Web3Lens fills the blockchain-specific gaps.
+A decentralised app is still a website. Behind the wallet button is ordinary HTML, CSS, JavaScript, network requests and storage, and most bugs and many risks live in that ordinary layer: a broken layout on a phone, an API response nobody can read, a missing meta tag that ruins link previews, a script that behaves differently without JavaScript. This guide shows how [Web Developer Tools](https://webdevelopertools.dev/), a free extension with 700+ tools for Chrome, Firefox and Edge, speeds up that work, and where Web3Lens fills the blockchain-specific gaps.
 
 ## The frontend half of web3 development
 
@@ -38,7 +38,7 @@ The extension groups tools by job. The categories most useful for web3 work:
 - **SEO and metadata:** check titles, descriptions, canonical tags, Open Graph, Twitter cards and structured data.
 - **Formatters:** make JSON readable.
 
-![Web Developer Tools popup showing 500+ tools in categories such as Inspect, Debug, Edit, Test, Optimize and Audit](/blog/products/web-developer-tools-overview.png "More than 500 tools in one extension, grouped by what you want to do: inspect, debug, edit, test, optimise and audit.")
+![Web Developer Tools popup showing 700+ tools in categories such as Inspect, Debug, Edit, Test, Optimize and Audit](/blog/products/web-developer-tools-overview.png "More than 700 tools in one extension, grouped by what you want to do: inspect, debug, edit, test, optimise and audit.")
 
 ## Six checks for any dApp frontend
 
