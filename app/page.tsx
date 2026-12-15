@@ -125,7 +125,7 @@ export default function HomePage() {
             </span>
             {tx('{chains} blockchains', { chains })}<span className="hidden sm:inline"> · {tx('one search box')}</span>
           </p>
-          <h1 className="heading mx-auto mt-7 text-[2.6rem] sm:text-6xl lg:whitespace-nowrap lg:text-[clamp(3.5rem,5.2vw,5.5rem)]">
+          <h1 className="heading mx-auto mt-7 text-[2.1rem] sm:text-5xl lg:whitespace-nowrap lg:text-[clamp(2.6rem,3.9vw,4.1rem)]">
             {tx.rich('Look up anything, on <accent>any chain.</accent>', { accent: (c) => <span className="text-accent">{c}</span> })}
           </h1>
           <p className="mx-auto mt-5 max-w-5xl text-base font-medium leading-relaxed text-muted sm:text-lg xl:whitespace-nowrap xl:text-xl">
