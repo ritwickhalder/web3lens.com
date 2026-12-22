@@ -165,3 +165,12 @@ Kept for reference; not features.
 **Chain audit (November 2026):** 120 chains retired with a reason each (`data/chains-retired.json`; old `?chain=` links explain the removal): 112 whose only explorer was offline and whose project is inactive, Neo Legacy NEP-5 and dead Qtum QRC-20 tokens, POA Network (shut down), Nxt (halted January 2026), HPB and BitConnect. New explorers for live chains whose explorer died or moved: Nano, Ontology, Siacoin, Komodo, Ravencoin, ReddCoin, MonaCoin, Namecoin, Decred, Qtum, IOTA (Rebased), Bitcoin Gold, Signum (Burst), Firo (Zcoin), Polkadot/Kusama Asset Hub; tokens that became chains (Theta, Zilliqa, æternity, WAX, IOST, NULS, Nebulas, QRL, Viction, Nimiq); chains that moved (Lisk and Electroneum to EVM, Horizen to Base). Rebrands renamed (XRP Ledger, BNB Smart Chain, EOS (Vaulta), Obyte, Signum, Firo, Horizen, Viction). 143 chains added (EVM L2s/L1s from viem's chain definitions, Cosmos chains from cosmos/chain-registry with their bech32 prefixes in detection, Polkadot parachains, and Hedera, Filecoin, MultiversX, Kaspa, Stacks, Starknet, Bitcoin SV, eCash, Arweave, Hive, Flow, Mina, Oasis, Bittensor, Pi, Alephium, Nervos, Ergo, Radix, Casper, Symbol, THORChain, Terra and more).
 
 **Still open:** the audit used the 2026-11-02 health snapshot plus registries and web searches; the explorers added or changed in November 2026 have not yet been probed live (`npm run explorers:check`, `npm run chains:audit`). 182 chains still have only a single legacy template (96 of them on chainz.cryptoid.info, whose per-coin pages the next `explorers:check` covers); NEM, Ardor, Ignis, Primecoin, BitcoinZ and DeepBrain Chain are live projects whose known explorer is down. The 410 inherited tokens weren't checked for project activity (needs CoinGecko, `npm run chains:audit`).
+
+## Health report for ritwick.com/health (2026-12-22)
+
+`GET /api/health` feeds the owner's monitoring dashboard at ritwick.com/health. It is internal, not a product feature.
+- **Without a token:** liveness only.
+- **With `Authorization: Bearer $HEALTH_MONITOR_TOKEN`:** the database probe and every internal API and third-party service the site uses, with last used / last OK / last failure, latency, call counts and redacted recent errors.
+- **How services are judged:** third parties are never called just to be checked. Their status comes from the site's real calls.
+- **Never included:** user data, secrets or setting values.
+- **Details:** `docs/health.md`.

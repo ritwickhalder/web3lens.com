@@ -4,6 +4,7 @@
  * transport and callers skip sending. Injectable for tests.
  */
 import nodemailer from 'nodemailer';
+import { trackMailer } from '@/lib/health/core';
 
 export type OutgoingMail = { from: string; to: string; subject: string; text: string; html: string; headers?: Record<string, string> };
 export type MailTransport = { sendMail(mail: OutgoingMail): Promise<unknown> };
@@ -20,12 +21,12 @@ export function mailer(): MailTransport | null {
   const { SMTP_USER, SMTP_PASSWORD } = process.env;
   if (!SMTP_USER || !SMTP_PASSWORD) return null;
   const port = parseInt(process.env.SMTP_PORT || '465', 10);
-  return nodemailer.createTransport({
+  return trackMailer(nodemailer.createTransport({
     host: process.env.SMTP_HOST,
     port,
     secure: process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : port === 465,
     auth: { user: SMTP_USER, pass: SMTP_PASSWORD },
-  });
+  }));
 }
 
 export const mailSender = () => process.env.SMTP_FROM || process.env.SMTP_USER || 'hello@web3lens.com';

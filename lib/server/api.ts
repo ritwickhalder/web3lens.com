@@ -6,6 +6,7 @@ import { checkApiKey } from '@/lib/server/api-keys';
 import { isCrawler } from '@/lib/server/bots';
 import { LookupError } from '@/lib/server/lookup';
 import { clientIp, lookupBudget } from '@/lib/server/rate-limit';
+import { track } from '@/lib/health/core';
 
 export const CORS_HEADERS: Record<string, string> = {
   'access-control-allow-origin': '*',
@@ -40,6 +41,11 @@ export function options() {
  * budget. With `x-api-key` (Pro): the key's daily quota instead, rate-limit headers, and a private response.
  */
 export async function handle(request: Request, fn: (params: URLSearchParams) => Promise<Response>): Promise<Response> {
+  // Every lookup answer is recorded for /api/health (ritwick.com/health); only 5xx count as failures.
+  return track('lookup_api', () => handleOnce(request, fn), (res) => res.status >= 500 && `HTTP ${res.status}`);
+}
+
+async function handleOnce(request: Request, fn: (params: URLSearchParams) => Promise<Response>): Promise<Response> {
   const apiKey = request.headers.get('x-api-key');
   let keyHeaders: Record<string, string> | null = null;
   if (apiKey !== null) {

@@ -2,6 +2,7 @@ import { applyPaddleEvent, isPaddleEvent, verifyPaddleSignature } from '@/lib/se
 import { billingConfigured, serverEnv } from '@/lib/server/env';
 import { notifyNewPurchase } from '@/lib/server/payment-notify';
 import { subscriptionStore } from '@/lib/server/stores';
+import { trackRoute } from '@/lib/health/core';
 
 /**
  * Paddle Billing webhook. Signature-verified with a replay window, idempotent by event id, order-safe, and other
@@ -9,7 +10,9 @@ import { subscriptionStore } from '@/lib/server/stores';
  * Subscribe the destination to: subscription.*, transaction.completed, adjustment.created, adjustment.updated.
  * A new purchase also emails the owner (lib/server/payment-notify.ts, PAYMENT_NOTIFY_TO).
  */
-export async function POST(request: Request) {
+export const POST = trackRoute('paddle_webhook', handlePOST, (status) => status >= 400);
+
+async function handlePOST(request: Request) {
   if (!billingConfigured()) return Response.json({ error: 'Billing is not configured' }, { status: 503 });
   const raw = await request.text();
   if (raw.length > 1_000_000) return Response.json({ error: 'Too large' }, { status: 413 });

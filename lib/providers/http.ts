@@ -1,5 +1,7 @@
 /** fetch with a timeout and a consistent error type, for the provider adapters. */
 
+import { recordUsage } from '@/lib/health/core';
+
 export class ProviderError extends Error {
   constructor(
     readonly source: string,
@@ -23,10 +25,35 @@ export function setFetch(impl: FetchLike | null) {
   fetchImpl = impl ?? ((...args) => fetch(...args));
 }
 
-export async function fetchJson<T = unknown>(
+type FetchOptions = { method?: string; body?: unknown; timeoutMs?: number; headers?: Record<string, string> };
+
+/** Which /api/health component a provider's calls count towards (ritwick.com/health). */
+export function providerComponent(source: string): 'security_providers' | 'price_providers' | 'chain_providers' {
+  if (/goplus/i.test(source)) return 'security_providers';
+  if (/coingecko|price/i.test(source)) return 'price_providers';
+  return 'chain_providers';
+}
+
+export async function fetchJson<T = unknown>(source: string, url: string, options: FetchOptions = {}): Promise<T> {
+  // Every real provider call is recorded for /api/health. A 404 or 429 is an
+  // answer (the provider is up); only timeouts, network errors, 5xx and broken
+  // JSON count as failures.
+  const started = Date.now();
+  try {
+    const value = await fetchJsonOnce<T>(source, url, options);
+    recordUsage(providerComponent(source), true, Date.now() - started);
+    return value;
+  } catch (e) {
+    const answered = e instanceof ProviderError && (e.status === 404 || e.status === 429);
+    recordUsage(providerComponent(source), answered, Date.now() - started, answered ? undefined : e);
+    throw e;
+  }
+}
+
+async function fetchJsonOnce<T>(
   source: string,
   url: string,
-  { method = 'GET', body, timeoutMs = 8000, headers = {} }: { method?: string; body?: unknown; timeoutMs?: number; headers?: Record<string, string> } = {},
+  { method = 'GET', body, timeoutMs = 8000, headers = {} }: FetchOptions,
 ): Promise<T> {
   let res: Response;
   try {

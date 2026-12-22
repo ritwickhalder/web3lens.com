@@ -10,6 +10,7 @@ import { getChain } from '@/lib/chains';
 import { serverEnv } from '@/lib/server/env';
 import { unsubscribeToken } from '@/lib/server/watch';
 import { markEmailed, pendingDigests, type AlertOut } from '@/lib/server/watch-store';
+import { trackMailer } from '@/lib/health/core';
 
 export type Mail = { from: string; to: string; subject: string; text: string; html: string; headers?: Record<string, string> };
 type Transport = { sendMail(mail: Mail): Promise<unknown> };
@@ -25,12 +26,12 @@ function defaultTransport(): Transport | null {
   const { SMTP_USER, SMTP_PASSWORD } = process.env;
   if (!SMTP_USER || !SMTP_PASSWORD) return null;
   const port = parseInt(process.env.SMTP_PORT || '465', 10);
-  return nodemailer.createTransport({
+  return trackMailer(nodemailer.createTransport({
     host: process.env.SMTP_HOST,
     port,
     secure: process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : port === 465,
     auth: { user: SMTP_USER, pass: SMTP_PASSWORD },
-  });
+  }));
 }
 
 const sender = () => process.env.SMTP_FROM || process.env.SMTP_USER || 'alerts@web3lens.com';
