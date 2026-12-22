@@ -156,31 +156,46 @@ test("real failures outweigh a passing probe", async () => {
   assert.equal(report.components[0]?.status, "down");
 });
 
-test("route: public liveness, 401 for a wrong token, full report for the right one", async () => {
-  resetUsage();
+test("route: liveness by default, the report on request, a token only when the site sets one", async () => {
   const spec = info([{ id: "db", name: "DB", kind: "database", probe: async () => {} }]);
-  const env = { HEALTH_MONITOR_TOKEN: TOKEN };
-  const pub = await healthResponse(new Request("https://x/api/health"), spec, { env });
+  const get = (path: string, headers: Record<string, string> = {}) => new Request(`https://x${path}`, { headers });
+
+  resetUsage();
+  const pub = await healthResponse(get("/api/health"), spec, { env: {} });
   assert.equal(pub.status, 200);
   assert.equal(pub.headers.get("cache-control"), "no-store, max-age=0");
   const pubBody = (await pub.json()) as Record<string, unknown>;
   assert.equal(pubBody.ok, true);
   assert.equal(pubBody.components, undefined);
 
-  const bad = await healthResponse(new Request("https://x/api/health", { headers: { Authorization: "Bearer nope" } }), spec, { env });
-  assert.equal(bad.status, 401);
-
-  const unset = await healthResponse(new Request("https://x/api/health", { headers: { Authorization: `Bearer ${TOKEN}` } }), spec, { env: {} });
-  assert.equal(unset.status, 401);
-
-  const full = await healthResponse(new Request("https://x/api/health", { headers: { Authorization: `Bearer ${TOKEN}` } }), spec, { env });
-  assert.equal(full.status, 200);
-  const body = (await full.json()) as { status: string; components: unknown[] };
+  // No token set on the site: the report is open.
+  const open = await healthResponse(get("/api/health?report=1"), spec, { env: {} });
+  assert.equal(open.status, 200);
+  const body = (await open.json()) as { status: string; components: unknown[] };
   assert.equal(body.status, "healthy");
   assert.equal(body.components.length, 1);
 
-  const custom = await healthResponse(new Request("https://x/api/health"), spec, { env, publicBody: () => ({ ok: true, legacy: 1 }) });
+  // Token set: locked.
+  resetUsage();
+  const env = { HEALTH_MONITOR_TOKEN: TOKEN };
+  assert.equal((await healthResponse(get("/api/health?report=1"), spec, { env })).status, 401);
+  assert.equal((await healthResponse(get("/api/health", { Authorization: "Bearer nope" }), spec, { env })).status, 401);
+  // A too-short token locks rather than opens.
+  assert.equal((await healthResponse(get("/api/health?report=1", { Authorization: "Bearer short" }), spec, { env: { HEALTH_MONITOR_TOKEN: "short" } })).status, 401);
+  const full = await healthResponse(get("/api/health?report=1", { Authorization: `Bearer ${TOKEN}` }), spec, { env });
+  assert.equal(full.status, 200);
+  assert.equal(((await full.json()) as { components: unknown[] }).components.length, 1);
+
+  const custom = await healthResponse(get("/api/health"), spec, { env, publicBody: () => ({ ok: true, legacy: 1 }) });
   assert.deepEqual(await custom.json(), { ok: true, legacy: 1 });
+});
+
+test("route: repeated report requests reuse one report for a few seconds", async () => {
+  resetUsage();
+  let probes = 0;
+  const spec = info([{ id: "db", name: "DB", kind: "database", probe: async () => void probes++ }]);
+  for (let i = 0; i < 5; i++) await healthResponse(new Request("https://x/api/health?report=1"), spec, { env: {} });
+  assert.equal(probes, 1);
 });
 
 test("web3lens health: registry id, unique components, one critical database", () => {

@@ -1,12 +1,13 @@
 # Health endpoint (`GET /api/health`)
 
-This site reports its own health to the owner's central dashboard at https://www.ritwick.com/health (contract v1; the full design is in the ritwick.com repo, `docs/health/README.md`).
+This site reports its own health to the owner's central dashboard at https://ritwick.com/health (contract v1; the full design is in the ritwick.com repo, `docs/health/README.md`).
 
-- **Without a token** the route returns liveness only: `{{"ok":true,"service":"…","timestamp":"…"}}`. It says nothing about dependencies.
-- **With `Authorization: Bearer $HEALTH_MONITOR_TOKEN`** the route returns the full report:
+- **`GET /api/health`** returns liveness only: `{"ok":true,"service":"…","timestamp":"…"}`. It says nothing about dependencies.
+- **`GET /api/health?report=1`** returns the full report, with no token needed:
   - status, version, commit, uptime
   - every component below with last used / last success / last failure, latency, usage counts and recent errors (redacted)
-- **A wrong token, or a site without `HEALTH_MONITOR_TOKEN`** (at least 32 characters), gets `401`. It fails closed.
+  - one report is reused for 10 seconds per instance, so repeated requests cost at most one database probe each 10 s
+- **Optional lock:** if `HEALTH_MONITOR_TOKEN` (32+ characters) is set on this site, the report needs `Authorization: Bearer <token>` (anything else gets `401`), and ritwick.com needs the same value as `HEALTH_TOKEN_<SITE>`. Leave it unset unless this site's report should be private.
 - **Never in the report:** secrets, URLs with credentials, e-mail addresses, or values of settings. Only the *names* of missing settings appear.
 
 ## Files
@@ -37,9 +38,6 @@ This site reports its own health to the owner's central dashboard at https://www
 
 ## Setup
 
-1. In the ritwick.com repo, run `npm run health:setup`.
-2. Set the printed `HEALTH_MONITOR_TOKEN` on this site's Vercel project.
-3. Set the same value as `HEALTH_TOKEN_<SITE>` on ritwick.com.
-4. Redeploy both.
+None. ritwick.com polls `?report=1` every 5 minutes once this site is in its registry (`src/lib/health/sites.ts`).
 
 To add a component, add an entry to `checks.ts`. For a third-party client, also wrap its single call site in `track("<id>", …)`.

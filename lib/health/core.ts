@@ -12,7 +12,8 @@
 //   already makes instead of extra calls made just for monitoring;
 // - runs cheap active probes for internal dependencies (a `select 1`);
 // - builds one JSON report with a status per component and overall;
-// - gates the detailed report behind a bearer token, compared in constant time.
+// - serves it at GET /api/health?report=1 (plain GET stays a liveness check);
+//   a site that sets HEALTH_MONITOR_TOKEN locks it behind that bearer token.
 // Error messages are redacted before they are stored, and no setting's value
 // is ever reported: only whether it is present.
 
@@ -218,6 +219,7 @@ function safeCall<T>(fn: () => T): T | undefined {
 /** For tests: forget recorded usage. */
 export function resetUsage(): void {
   state.usage.clear();
+  reportCache = null;
 }
 
 // ── Redaction ───────────────────────────────────────────────────────────────
@@ -386,15 +388,14 @@ export async function buildHealthReport(info: ServiceInfo, env: Record<string, s
 
 // ── Auth and the route ──────────────────────────────────────────────────────
 
-/** Tokens shorter than this are refused, so a weak token never unlocks the report. */
+/** A HEALTH_MONITOR_TOKEN shorter than this locks the report entirely (a weak token is a mistake, not a lock). */
 export const MIN_TOKEN_LENGTH = 32;
 
 const digest = (s: string) => createHash("sha256").update(s).digest();
 
 /**
  * "ok" for a matching bearer token; "absent" when the request carries none;
- * "invalid" for a wrong one, or any token while the site has no (or too short
- * a) HEALTH_MONITOR_TOKEN, so the detailed report fails closed.
+ * "invalid" for a wrong one, or when the expected token is missing or too short.
  */
 export function checkHealthToken(authorization: string | null, expected: string | undefined): "ok" | "absent" | "invalid" {
   const given = authorization?.match(/^Bearer\s+(\S+)\s*$/i)?.[1];
@@ -409,11 +410,19 @@ const HEADERS = {
   "X-Content-Type-Options": "nosniff",
 } as const;
 
+/** One report is reused this long, so repeated requests cost at most one DB probe per instance. */
+export const REPORT_CACHE_MS = 10_000;
+let reportCache: { at: number; body: Promise<HealthReport> } | null = null;
+
 /**
- * GET /api/health. Without credentials: a liveness answer that reveals
- * nothing about dependencies (`publicBody`, by default `{ ok, service,
- * timestamp }`). With `Authorization: Bearer <HEALTH_MONITOR_TOKEN>`: the full
- * report. A wrong token gets 401.
+ * GET /api/health.
+ * - Plain GET: a liveness answer that says nothing about dependencies
+ *   (`publicBody`, by default `{ ok, service, timestamp }`), as before.
+ * - `?report=1` (what ritwick.com/health asks for), or any `Authorization`
+ *   header: the full report. It holds no secrets (errors are redacted,
+ *   settings are named, never valued), so by default it needs no token. A site
+ *   that sets HEALTH_MONITOR_TOKEN locks it: then only
+ *   `Authorization: Bearer <token>` gets it, anything else 401.
  */
 export async function healthResponse(
   request: Request,
@@ -421,14 +430,24 @@ export async function healthResponse(
   options: { publicBody?: () => unknown; token?: string; env?: Record<string, string | undefined> } = {},
 ): Promise<Response> {
   const env = options.env ?? process.env;
-  const auth = checkHealthToken(request.headers.get("authorization"), options.token ?? env.HEALTH_MONITOR_TOKEN);
-  if (auth === "absent") {
+  const authorization = request.headers.get("authorization");
+  const wantsReport = authorization !== null || new URL(request.url).searchParams.get("report") === "1";
+  if (!wantsReport) {
     const body = options.publicBody ? options.publicBody() : { ok: true, service: info.service, timestamp: new Date().toISOString() };
     return Response.json(body, { headers: HEADERS });
   }
-  if (auth === "invalid") {
+  const expected = (options.token ?? env.HEALTH_MONITOR_TOKEN)?.trim();
+  if (expected && checkHealthToken(authorization, expected) !== "ok") {
     return Response.json({ error: "unauthorized" }, { status: 401, headers: { ...HEADERS, "WWW-Authenticate": 'Bearer realm="health"' } });
   }
-  const report = await buildHealthReport(info, env);
-  return Response.json(report, { headers: HEADERS });
+  const now = Date.now();
+  if (!reportCache || now - reportCache.at > REPORT_CACHE_MS) {
+    const body = buildHealthReport(info, env);
+    reportCache = { at: now, body };
+    // A failed build is never reused.
+    body.catch(() => {
+      if (reportCache?.body === body) reportCache = null;
+    });
+  }
+  return Response.json(await reportCache.body, { headers: HEADERS });
 }

@@ -169,8 +169,8 @@ Kept for reference; not features.
 ## Health report for ritwick.com/health (2026-12-22)
 
 `GET /api/health` feeds the owner's monitoring dashboard at ritwick.com/health. It is internal, not a product feature.
-- **Without a token:** liveness only.
-- **With `Authorization: Bearer $HEALTH_MONITOR_TOKEN`:** the database probe and every internal API and third-party service the site uses, with last used / last OK / last failure, latency, call counts and redacted recent errors.
+- **Plain `GET /api/health`:** liveness only.
+- **`GET /api/health?report=1`** (no token needed; an optional `HEALTH_MONITOR_TOKEN` locks it): the database probe and every internal API and third-party service the site uses, with last used / last OK / last failure, latency, call counts and redacted recent errors.
 - **How services are judged:** third parties are never called just to be checked. Their status comes from the site's real calls.
 - **Never included:** user data, secrets or setting values.
 - **Details:** `docs/health.md`.
