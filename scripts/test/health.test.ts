@@ -156,45 +156,40 @@ test("real failures outweigh a passing probe", async () => {
   assert.equal(report.components[0]?.status, "down");
 });
 
-test("route: liveness by default, the report on request, a token only when the site sets one", async () => {
+test("route: the full report with no login, a token only when the site sets one", async () => {
   const spec = info([{ id: "db", name: "DB", kind: "database", probe: async () => {} }]);
-  const get = (path: string, headers: Record<string, string> = {}) => new Request(`https://x${path}`, { headers });
+  const get = (headers: Record<string, string> = {}) => new Request("https://x/health23", { headers });
 
+  // No token set on the site: the report is open, pretty-printed and noindex.
   resetUsage();
-  const pub = await healthResponse(get("/api/health"), spec, { env: {} });
-  assert.equal(pub.status, 200);
-  assert.equal(pub.headers.get("cache-control"), "no-store, max-age=0");
-  const pubBody = (await pub.json()) as Record<string, unknown>;
-  assert.equal(pubBody.ok, true);
-  assert.equal(pubBody.components, undefined);
-
-  // No token set on the site: the report is open.
-  const open = await healthResponse(get("/api/health?report=1"), spec, { env: {} });
+  const open = await healthResponse(get(), spec, { env: {} });
   assert.equal(open.status, 200);
-  const body = (await open.json()) as { status: string; components: unknown[] };
+  assert.equal(open.headers.get("cache-control"), "no-store, max-age=0");
+  assert.equal(open.headers.get("x-robots-tag"), "noindex, nofollow");
+  assert.match(open.headers.get("content-type") ?? "", /application\/json/);
+  const text = await open.text();
+  assert.ok(text.includes('\n  "version": 1'));
+  const body = JSON.parse(text) as { status: string; components: unknown[] };
   assert.equal(body.status, "healthy");
   assert.equal(body.components.length, 1);
 
   // Token set: locked.
   resetUsage();
   const env = { HEALTH_MONITOR_TOKEN: TOKEN };
-  assert.equal((await healthResponse(get("/api/health?report=1"), spec, { env })).status, 401);
-  assert.equal((await healthResponse(get("/api/health", { Authorization: "Bearer nope" }), spec, { env })).status, 401);
+  assert.equal((await healthResponse(get(), spec, { env })).status, 401);
+  assert.equal((await healthResponse(get({ Authorization: "Bearer nope" }), spec, { env })).status, 401);
   // A too-short token locks rather than opens.
-  assert.equal((await healthResponse(get("/api/health?report=1", { Authorization: "Bearer short" }), spec, { env: { HEALTH_MONITOR_TOKEN: "short" } })).status, 401);
-  const full = await healthResponse(get("/api/health?report=1", { Authorization: `Bearer ${TOKEN}` }), spec, { env });
+  assert.equal((await healthResponse(get({ Authorization: "Bearer short" }), spec, { env: { HEALTH_MONITOR_TOKEN: "short" } })).status, 401);
+  const full = await healthResponse(get({ Authorization: `Bearer ${TOKEN}` }), spec, { env });
   assert.equal(full.status, 200);
   assert.equal(((await full.json()) as { components: unknown[] }).components.length, 1);
-
-  const custom = await healthResponse(get("/api/health"), spec, { env, publicBody: () => ({ ok: true, legacy: 1 }) });
-  assert.deepEqual(await custom.json(), { ok: true, legacy: 1 });
 });
 
 test("route: repeated report requests reuse one report for a few seconds", async () => {
   resetUsage();
   let probes = 0;
   const spec = info([{ id: "db", name: "DB", kind: "database", probe: async () => void probes++ }]);
-  for (let i = 0; i < 5; i++) await healthResponse(new Request("https://x/api/health?report=1"), spec, { env: {} });
+  for (let i = 0; i < 5; i++) await healthResponse(new Request("https://x/health23"), spec, { env: {} });
   assert.equal(probes, 1);
 });
 
@@ -216,10 +211,14 @@ test("web3lens health: without settings nothing is down, and missing settings ar
   assert.deepEqual(db.missingEnv, ["DATABASE_URL"]);
 });
 
-test("web3lens health: the route never shows the report without the token", async () => {
-  const res = await healthResponse(new Request("https://web3lens.com/api/health"), HEALTH, { env: { HEALTH_MONITOR_TOKEN: "x".repeat(40) } });
-  const body = (await res.json()) as Record<string, unknown>;
-  assert.deepEqual(Object.keys(body).sort(), ["ok", "service", "timestamp"]);
+test("web3lens health: /health23 serves the report and never a setting's value", async () => {
+  resetUsage();
+  const secret = "pdl_live_" + "s3cr3t".repeat(6);
+  const res = await healthResponse(new Request("https://web3lens.com/health23"), HEALTH, { env: { PADDLE_API_KEY: secret, SMTP_PASS: secret, CRON_SECRET: secret } });
+  assert.equal(res.status, 200);
+  const text = await res.text();
+  assert.equal(text.includes("s3cr3t"), false);
+  assert.equal((JSON.parse(text) as { service: string }).service, HEALTH.service);
 });
 
 test("web3lens health: provider calls are grouped by source", () => {

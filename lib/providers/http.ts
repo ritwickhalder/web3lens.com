@@ -27,7 +27,7 @@ export function setFetch(impl: FetchLike | null) {
 
 type FetchOptions = { method?: string; body?: unknown; timeoutMs?: number; headers?: Record<string, string> };
 
-/** Which /api/health component a provider's calls count towards (ritwick.com/health). */
+/** Which /api/health component a provider's calls count towards (ritwick.com/health23). */
 export function providerComponent(source: string): 'security_providers' | 'price_providers' | 'chain_providers' {
   if (/goplus/i.test(source)) return 'security_providers';
   if (/coingecko|price/i.test(source)) return 'price_providers';
@@ -35,7 +35,7 @@ export function providerComponent(source: string): 'security_providers' | 'price
 }
 
 export async function fetchJson<T = unknown>(source: string, url: string, options: FetchOptions = {}): Promise<T> {
-  // Every real provider call is recorded for /api/health. A 404 or 429 is an
+  // Every real provider call is recorded for /health23. A 404 or 429 is an
   // answer (the provider is up); only timeouts, network errors, 5xx and broken
   // JSON count as failures.
   const started = Date.now();

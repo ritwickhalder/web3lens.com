@@ -166,11 +166,10 @@ Kept for reference; not features.
 
 **Still open:** the audit used the 2026-11-02 health snapshot plus registries and web searches; the explorers added or changed in November 2026 have not yet been probed live (`npm run explorers:check`, `npm run chains:audit`). 182 chains still have only a single legacy template (96 of them on chainz.cryptoid.info, whose per-coin pages the next `explorers:check` covers); NEM, Ardor, Ignis, Primecoin, BitcoinZ and DeepBrain Chain are live projects whose known explorer is down. The 410 inherited tokens weren't checked for project activity (needs CoinGecko, `npm run chains:audit`).
 
-## Health report for ritwick.com/health (2026-12-22)
+## Health report for ritwick.com/health23 (2026-12-22)
 
-`GET /api/health` feeds the owner's monitoring dashboard at ritwick.com/health. It is internal, not a product feature.
-- **Plain `GET /api/health`:** liveness only.
-- **`GET /api/health?report=1`** (no token needed; an optional `HEALTH_MONITOR_TOKEN` locks it): the database probe and every internal API and third-party service the site uses, with last used / last OK / last failure, latency, call counts and redacted recent errors.
+`GET /health23` feeds the owner's monitoring dashboard at ritwick.com/health23. It is internal, not a product feature, and unlisted (no sitemap or nav entry, noindex).
+- **`GET /health23`** (no login; an optional `HEALTH_MONITOR_TOKEN` locks it): the database probe and every internal API and third-party service the site uses, with last used / last OK / last failure, latency, call counts and redacted recent errors.
 - **How services are judged:** third parties are never called just to be checked. Their status comes from the site's real calls.
 - **Never included:** user data, secrets or setting values.
 - **Details:** `docs/health.md`.

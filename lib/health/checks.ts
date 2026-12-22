@@ -4,7 +4,7 @@ import { getDb } from '@/lib/db';
 import type { ServiceInfo } from './core';
 
 /**
- * What GET /api/health reports for web3lens.com (polled by ritwick.com/health).
+ * What GET /health23 reports for web3lens.com (polled by ritwick.com/health23).
  * Neon gets a `select 1`. The chain, security and price providers and SMTP are
  * never called just to be checked: their status comes from the real calls
  * recorded in lib/providers/http.ts and the mailers. /api/v1 lookups, the

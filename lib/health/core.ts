@@ -1,4 +1,4 @@
-// Health report core, contract v1 (https://ritwick.com/health).
+// Health report core, contract v1 (https://ritwick.com/health23).
 //
 // The same file is copied into every product repository (repositories never
 // import each other); the canonical copy and the contract are documented in
@@ -12,8 +12,8 @@
 //   already makes instead of extra calls made just for monitoring;
 // - runs cheap active probes for internal dependencies (a `select 1`);
 // - builds one JSON report with a status per component and overall;
-// - serves it at GET /api/health?report=1 (plain GET stays a liveness check);
-//   a site that sets HEALTH_MONITOR_TOKEN locks it behind that bearer token.
+// - serves it at GET /health23 (unlisted, noindex, no login); a site that sets
+//   HEALTH_MONITOR_TOKEN locks it behind that bearer token.
 // Error messages are redacted before they are stored, and no setting's value
 // is ever reported: only whether it is present.
 
@@ -360,7 +360,7 @@ async function componentReport(spec: ComponentSpec, now: number, env: Record<str
 }
 
 export interface ServiceInfo {
-  /** Registry id on ritwick.com/health, e.g. "editpage". */
+  /** Registry id on ritwick.com/health23, e.g. "editpage". */
   service: string;
   name: string;
   appVersion: string;
@@ -415,29 +415,20 @@ export const REPORT_CACHE_MS = 10_000;
 let reportCache: { at: number; body: Promise<HealthReport> } | null = null;
 
 /**
- * GET /api/health.
- * - Plain GET: a liveness answer that says nothing about dependencies
- *   (`publicBody`, by default `{ ok, service, timestamp }`), as before.
- * - `?report=1` (what ritwick.com/health asks for), or any `Authorization`
- *   header: the full report. It holds no secrets (errors are redacted,
- *   settings are named, never valued), so by default it needs no token. A site
- *   that sets HEALTH_MONITOR_TOKEN locks it: then only
- *   `Authorization: Bearer <token>` gets it, anything else 401.
+ * GET /health23: the full report, pretty-printed so it reads in a browser.
+ * It holds no secrets (errors are redacted, settings are named, never valued),
+ * so it needs no login; the path is unlisted (in no sitemap or nav) and the
+ * answer is noindex. A site that sets the optional HEALTH_MONITOR_TOKEN locks
+ * it: then only `Authorization: Bearer <token>` gets it, anything else 401.
  */
 export async function healthResponse(
   request: Request,
   info: ServiceInfo,
-  options: { publicBody?: () => unknown; token?: string; env?: Record<string, string | undefined> } = {},
+  options: { token?: string; env?: Record<string, string | undefined> } = {},
 ): Promise<Response> {
   const env = options.env ?? process.env;
-  const authorization = request.headers.get("authorization");
-  const wantsReport = authorization !== null || new URL(request.url).searchParams.get("report") === "1";
-  if (!wantsReport) {
-    const body = options.publicBody ? options.publicBody() : { ok: true, service: info.service, timestamp: new Date().toISOString() };
-    return Response.json(body, { headers: HEADERS });
-  }
   const expected = (options.token ?? env.HEALTH_MONITOR_TOKEN)?.trim();
-  if (expected && checkHealthToken(authorization, expected) !== "ok") {
+  if (expected && checkHealthToken(request.headers.get("authorization"), expected) !== "ok") {
     return Response.json({ error: "unauthorized" }, { status: 401, headers: { ...HEADERS, "WWW-Authenticate": 'Bearer realm="health"' } });
   }
   const now = Date.now();
@@ -449,5 +440,7 @@ export async function healthResponse(
       if (reportCache?.body === body) reportCache = null;
     });
   }
-  return Response.json(await reportCache.body, { headers: HEADERS });
+  return new Response(JSON.stringify(await reportCache.body, null, 2), {
+    headers: { ...HEADERS, "Content-Type": "application/json; charset=utf-8" },
+  });
 }
