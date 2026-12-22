@@ -86,6 +86,8 @@ The second point is why a single-chain explorer can mislead you: the funds you'r
 | Tokens | Not native (protocols layered on top) | ERC-20/721/1155 via events |
 | Address shared across chains? | No | Yes, across all EVM chains |
 
+![Two ways to keep a ledger. Bitcoin: Coins (UTXOs), not accounts, Inputs become outputs, Fee in sat/vB, Limited scripts; Ethereum and EVM: Accounts with balances, From, to, value, input data, Gas used × gas price, Full smart contracts.](/blog/bitcoin-ethereum-evm-block-explorers-explained.png "Know the model and almost any explorer becomes readable.")
+
 ## Other models you'll meet
 
 - **Solana** uses accounts too, but transactions list every account they touch up front, and tokens live in separate token accounts owned by your wallet. Explorers show balance changes per account.

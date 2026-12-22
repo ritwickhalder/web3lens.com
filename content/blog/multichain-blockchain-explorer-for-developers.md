@@ -27,6 +27,8 @@ A multichain view makes this visible. Web3Lens looks up an `0x` address on **11 
 
 A user sends a hash. Your support team pastes it into Etherscan: not found. Before anyone escalates, paste it into Web3Lens without choosing a chain. The **transaction locator** checks the 11 EVM chains and reports where the transaction was mined, then links to the native transaction page with status, fee, decoded input and token transfers.
 
+![Four jobs for a multichain explorer. Find the chain, Check deployments, Debug, Go beyond EVM.](/blog/multichain-blockchain-explorer-for-developers.png "The workflows in this guide, in one view.")
+
 This alone is worth adding to a support runbook: *"If the tx isn't found, run it through a multichain search before investigating."*
 
 ## Workflow 2: Verifying a multichain deployment

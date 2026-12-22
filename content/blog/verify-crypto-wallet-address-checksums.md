@@ -80,6 +80,8 @@ Before sending anything meaningful:
 
 Two common attacks produce addresses that pass every checksum:
 
+![What a checksum can catch. Caught: A mistyped character, A missing character, Two characters swapped; Not caught: A look-alike address, Malware changing the clipboard, The right address on the wrong network.](/blog/verify-crypto-wallet-address-checksums.png "A valid checksum means the address is well formed, not that it is the right one.")
+
 - **Address poisoning.** Attackers watch for your transfers, then send you a zero-value or tiny transfer from an address whose first and last characters match one you use. Later, you copy the "familiar" address from your history and pay the attacker.
 - **Clipboard hijacking.** Malware replaces any address you copy with the attacker's. The pasted address is perfectly valid.
 

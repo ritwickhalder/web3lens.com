@@ -30,6 +30,8 @@ The chain itself does not store "the balance of this address over time" or "all 
 
 An explorer runs (or rents) full nodes, sometimes archive nodes that keep every historical state. An indexer follows the chain tip, decodes each block, and writes rows into a database. On top sits an API and the website.
 
+![From a block to a web page. Blockchain, Full node, Indexer, Explorer.](/blog/what-is-a-blockchain-explorer.png "An explorer turns raw blocks into pages by replaying the chain into its own database.")
+
 This matters for three practical reasons:
 
 1. **Freshness.** A new block appears on the explorer a few seconds after the network produces it. If an explorer is lagging, its "latest block" will be behind other explorers for the same chain.

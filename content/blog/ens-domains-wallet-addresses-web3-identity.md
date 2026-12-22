@@ -31,6 +31,8 @@ ENS names can also hold addresses for other chains (ENSIP-9 multichain records),
 
 There are two directions:
 
+![How a displayed name is verified. Address, Claimed name, Resolve name, Show it.](/blog/ens-domains-wallet-addresses-web3-identity.png "The name is shown only when it points back to the same address.")
+
 - **Forward resolution**: name → address. "Send to `vitalik.eth`" uses this.
 - **Reverse resolution**: address → name. Wallets and explorers use this to display a name instead of a hex address.
 

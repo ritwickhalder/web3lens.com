@@ -19,6 +19,8 @@ But "supports 792 chains" can mean very different things. This article explains 
 
 For the networks most people use day to day, Web3Lens doesn't send you anywhere. It fetches the data from public sources and shows the answer on its own result page:
 
+![Three levels of coverage. 14 chains, 200 chains, The long tail.](/blog/exploring-700-blockchain-networks.png "Each level tells you what to expect from a search.")
+
 - **11 EVM chains:** Ethereum, Base, Arbitrum One, OP Mainnet, Polygon, BNB Smart Chain, Avalanche C-Chain, Linea, zkSync Era, Scroll and Gnosis Chain.
 - **Bitcoin and Litecoin**, using Esplora-compatible APIs such as mempool.space.
 - **Solana**, via public RPC.

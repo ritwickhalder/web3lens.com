@@ -19,6 +19,8 @@ The Web3Lens extension reduces that to one or two. This guide covers the three s
 
 Select any address, transaction hash, block number or ENS name on any page and right-click. The extension adds two entries, each showing the text you selected:
 
+![Three shortcuts for a lookup. Right-click, Type w3, Alt+Shift+W.](/blog/browser-context-menu-blockchain-lookups.png "Use whichever fits what you are already doing.")
+
 - **Look up "…" on Web3Lens** opens a new tab with the result: for supported chains, a full result page with balance, tokens, recent activity and risk checks; otherwise the search view showing what the value is and where to look it up.
 - **Open "…" in its block explorer** skips Web3Lens and opens the right page on the chain's explorer directly: the address page for addresses, the transaction page for hashes. If you've chosen a preferred explorer for that chain, it uses that one.
 

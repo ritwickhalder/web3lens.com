@@ -50,6 +50,8 @@ These are the routes Web3Lens itself uses for the [200 chains with explorer rout
 
 Fake explorers exist to harvest wallet connections and signatures. Before you trust one:
 
+![Is this explorer genuine? Read the domain, No wallet needed, No recovery phrase, Bookmark it.](/blog/how-to-find-the-right-block-explorer.png "Fake explorers exist to collect wallet connections and signatures.")
+
 - **Check the domain character by character.** Look-alike domains swap letters (`etherscam`, `ethersacn`) or use a different top-level domain.
 - **Be suspicious of any "connect wallet" prompt.** Reading public data never needs a wallet. Some explorers offer an optional connection for writing to contracts; if you only want to look something up, decline.
 - **Never type a recovery phrase.** No explorer, support form or "validation" page needs it.
