@@ -36,6 +36,14 @@ const nextConfig: NextConfig = {
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
         ],
       },
+      // Public stats page: reachable by URL, but never indexed or cached.
+      {
+        source: '/stats23',
+        headers: [
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+          { key: 'Cache-Control', value: 'no-store, max-age=0' },
+        ],
+      },
       // Translated homepage and /pricing: the response's language, read by search engines with <html lang> and hreflang.
       ...PREFIXED_LOCALES.flatMap((locale) =>
         [`/${locale}`, `/${locale}/pricing`].map((source) => ({ source, headers: [{ key: 'Content-Language', value: locale }] })),

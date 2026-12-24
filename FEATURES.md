@@ -167,6 +167,13 @@ Kept for reference; not features.
 
 **Still open:** the audit used the 2026-11-02 health snapshot plus registries and web searches; the explorers added or changed in November 2026 have not yet been probed live (`npm run explorers:check`, `npm run chains:audit`). 182 chains still have only a single legacy template (96 of them on chainz.cryptoid.info, whose per-coin pages the next `explorers:check` covers); NEM, Ardor, Ignis, Primecoin, BitcoinZ and DeepBrain Chain are live projects whose known explorer is down. The 410 inherited tokens weren't checked for project activity (needs CoinGecko, `npm run chains:audit`).
 
+## Public stats for ritwick.com/stats23 (2026-12-24)
+
+`/stats23` shows aggregate account numbers, and `GET /api/stats23` serves the same numbers as JSON (`{ version: 1, site, data }`, no key, CORS `*`, cached for a minute) for the owner's combined page at ritwick.com/stats23. Internal, not a product feature: unlinked, `noindex`, not in the sitemap.
+- **What it shows:** total users and plan mix, sign-ups today / yesterday / 7 d / 30 d with changes, a 30-day chart (India time), active users, Pro trials, checkouts started and uninstall survey answers. "Paid" is people who pay; plans given by an admin are counted as "Granted".
+- **Never included:** emails, addresses, searches or anything about one person.
+- **Files:** `lib/stats23-core.ts` (shared byte for byte with the other sites), `lib/server/stats23.ts`, `app/stats23/`, `app/api/stats23/route.ts`; tests in `scripts/test/stats23.test.ts`.
+
 ## Health report for ritwick.com/health23 (2026-12-22)
 
 `GET /health23` feeds the owner's monitoring dashboard at ritwick.com/health23. It is internal, not a product feature, and unlisted (no sitemap or nav entry, noindex).
