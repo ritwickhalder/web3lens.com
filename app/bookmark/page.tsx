@@ -5,7 +5,7 @@ import { pageMetadata } from '@/lib/metadata';
 
 export const metadata = pageMetadata({
   title: 'Bookmark this page',
-  description: `How to bookmark ${SITE.domain} in any browser.`,
+  description: `How to bookmark ${SITE.domain} in any browser with a keyboard shortcut, so the blockchain search engine is one click away.`,
   path: '/bookmark',
 });
 

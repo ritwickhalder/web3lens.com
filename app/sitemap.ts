@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { BLOG_CATEGORIES } from '@/config/blog';
 import { PAGES, PRO_ON_SALE, SITE } from '@/config/site';
+import { CHANGELOG } from '@/content/changelog';
 import { getAllPosts } from '@/lib/blog/posts';
 import { allExplorerRoutes, getChain } from '@/lib/chains';
 import { LOCALES, PREFIXED_LOCALES, localizePath } from '@/lib/i18n/config';
@@ -19,7 +20,7 @@ export const SITEMAP_EXCLUDED = ['/saved', '/settings'];
 
 /**
  * Canonical, indexable URLs only. Blog posts and categories come from content/blog, so a new Markdown file is in
- * the sitemap on the next build. Only posts carry lastmod (their real updated date); other pages omit it rather
+ * the sitemap on the next build. Only posts and the changelog carry lastmod (their real dates); other pages omit it rather
  * than claim a date that isn't true.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -30,6 +31,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: page.href === '/' || page.href === '/blog' ? ('weekly' as const) : ('monthly' as const),
     priority: page.href === '/' ? 1 : page.href === '/blog' ? 0.8 : 0.6,
     ...(page.href === '/blog' && latest ? { lastModified: latest } : {}),
+    ...(page.href === '/changelog' ? { lastModified: CHANGELOG[0].date } : {}),
     ...(page.href === '/' || page.href === '/pricing' ? { alternates: { languages: languages(page.href) } } : {}),
   }));
   // The homepage and /pricing in every other language (same indexing rule as the English page).

@@ -41,6 +41,8 @@ function LiteYouTube({ id, title }: { id: string; title: string }) {
       <img
         src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`}
         alt=""
+        width={480}
+        height={360}
         loading="lazy"
         className="size-full object-cover opacity-75 transition-opacity group-hover:opacity-100"
       />

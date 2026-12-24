@@ -7,7 +7,7 @@ import { pageMetadata } from '@/lib/metadata';
 
 export const metadata = pageMetadata({
   title: 'Privacy Policy',
-  description: `What information ${SITE.domain} collects and how it is used.`,
+  description: `What information ${SITE.domain} and its browser extensions collect, how it is used. We keep no history of what you look up.`,
   path: '/privacy-policy',
 });
 

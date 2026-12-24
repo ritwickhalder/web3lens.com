@@ -6,7 +6,7 @@ import { pageMetadata } from '@/lib/metadata';
 
 export const metadata = pageMetadata({
   title: 'Terms of Use for the Web3Lens Site and Extensions',
-  description: `The terms and conditions for using ${SITE.domain}.`,
+  description: `The terms and conditions for using ${SITE.domain} and its browser extensions: acceptable use, logo licensing, warranties, accounts and API fair use.`,
   path: '/terms',
 });
 

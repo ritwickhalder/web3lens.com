@@ -149,6 +149,7 @@ export const PAGES = [
   { label: 'Crypto/Blockchain Directory', href: '/directory' },
   { label: 'Blockchain Guide', href: '/blockchain-guide' },
   { label: 'Blog', href: '/blog' },
+  { label: 'Changelog', href: '/changelog' },
   { label: 'Bookmark this page', href: '/bookmark' },
   { label: 'Terms of Use', href: '/terms' },
   { label: 'Privacy Policy', href: '/privacy-policy' },
