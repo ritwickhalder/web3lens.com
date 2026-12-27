@@ -11,7 +11,7 @@ function AddrLink({ chain, address, self }: { chain: string; address: string | n
   if (!address) return <span className="text-faint">—</span>;
   if (self && address.toLowerCase() === self.toLowerCase()) return <span className={`${mono} text-muted`}>this address</span>;
   return (
-    <Link href={`/address/${chain}/${address}`} className={`${mono} text-fg/90 hover:text-accent`} title={address}>
+    <Link prefetch={false} href={`/address/${chain}/${address}`} className={`${mono} text-fg/90 hover:text-accent`} title={address}>
       {shortHash(address, 6, 4)}
     </Link>
   );
@@ -19,7 +19,7 @@ function AddrLink({ chain, address, self }: { chain: string; address: string | n
 
 function TxLink({ chain, hash }: { chain: string; hash: string }) {
   return (
-    <Link href={`/tx/${chain}/${hash}`} className={`${mono} text-accent hover:underline`} title={hash}>
+    <Link prefetch={false} href={`/tx/${chain}/${hash}`} className={`${mono} text-accent hover:underline`} title={hash}>
       {shortHash(hash, 10, 6)}
     </Link>
   );
@@ -113,7 +113,7 @@ function EvmView({ r }: { r: EvmAddressResult }) {
                     {shown.slice(0, 50).map((tk) => (
                       <tr key={tk.contract}>
                         <td className="py-2 pr-3">
-                          <Link href={`/address/${c}/${tk.contract}`} className="font-bold text-fg hover:text-accent">
+                          <Link prefetch={false} href={`/address/${c}/${tk.contract}`} className="font-bold text-fg hover:text-accent">
                             {tk.symbol || shortHash(tk.contract)}
                           </Link>
                           <span className="ml-2 text-faint">{tk.name}</span>
@@ -319,7 +319,7 @@ function SolanaView({ r }: { r: SolanaAddressResult }) {
               <ul className="divide-y divide-line">
                 {t.items.slice(0, 50).map((h) => (
                   <li key={`${h.mint}-${h.program}`} className="flex items-center justify-between gap-3 py-2 text-sm">
-                    <Link href={`/address/solana/${h.mint}`} className={`${mono} min-w-0 truncate text-fg/90 hover:text-accent`} title={h.mint}>
+                    <Link prefetch={false} href={`/address/solana/${h.mint}`} className={`${mono} min-w-0 truncate text-fg/90 hover:text-accent`} title={h.mint}>
                       {shortHash(h.mint, 8, 6)}
                     </Link>
                     <span className="font-semibold tabular-nums">{formatAmount(h.amount, null, 4)}</span>

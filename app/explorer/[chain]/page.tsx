@@ -125,7 +125,7 @@ export default async function ExplorerLanding({ params }: Props) {
               const c = getChain(id)!;
               return (
                 <li key={id}>
-                  <Link href={`/explorer/${id}`} className="flex items-center gap-2 rounded-full border border-line py-1 pl-1 pr-3.5 text-sm font-semibold !text-fg !no-underline hover:border-accent">
+                  <Link prefetch={false} href={`/explorer/${id}`} className="flex items-center gap-2 rounded-full border border-line py-1 pl-1 pr-3.5 text-sm font-semibold !text-fg !no-underline hover:border-accent">
                     <ChainGlyph id={id} name={c.name} size="sm" />
                     {c.name}
                   </Link>

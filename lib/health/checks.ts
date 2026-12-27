@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import pkg from '../../package.json';
 import { getDb } from '@/lib/db';
+import { trafficStatus } from '@/lib/server/traffic';
 import type { ServiceInfo } from './core';
 
 /**
@@ -25,6 +26,13 @@ export const HEALTH: ServiceInfo = {
       kind: 'internal',
       slowMs: 10_000,
       description: 'Address, transaction, security and gas lookups',
+    },
+    {
+      id: 'traffic',
+      name: 'Lookup API traffic',
+      kind: 'internal',
+      description: 'Warns when one instance gets a flood of calls (Vercel usage)',
+      probe: async () => trafficStatus(),
     },
     {
       id: 'database',

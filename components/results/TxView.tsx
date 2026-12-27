@@ -10,7 +10,7 @@ const mono = 'font-mono text-[13px] font-medium';
 function Addr({ chain, address }: { chain: string; address: string | null }) {
   if (!address) return <span className="text-faint">—</span>;
   return (
-    <Link href={`/address/${chain}/${address}`} className={`${mono} break-all text-fg/90 hover:text-accent`}>
+    <Link prefetch={false} href={`/address/${chain}/${address}`} className={`${mono} break-all text-fg/90 hover:text-accent`}>
       {address}
     </Link>
   );
@@ -139,15 +139,15 @@ function EvmTx({ r }: { r: EvmTxResult }) {
               {d.tokenTransfers.map((tt, i) => (
                 <li key={i} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">
                   <span className="font-bold tabular-nums">{tt.amount === null ? (tt.token.type === 'ERC-721' ? '1 NFT' : '—') : formatAmount(tt.amount, null, 6)}</span>
-                  <Link href={`/address/${c}/${tt.token.address}`} className="font-bold text-accent">
+                  <Link prefetch={false} href={`/address/${c}/${tt.token.address}`} className="font-bold text-accent">
                     {tt.token.symbol ?? shortHash(tt.token.address)}
                   </Link>
                   <span className="text-faint">from</span>
-                  <Link href={`/address/${c}/${tt.from}`} className={`${mono} hover:text-accent`}>
+                  <Link prefetch={false} href={`/address/${c}/${tt.from}`} className={`${mono} hover:text-accent`}>
                     {shortHash(tt.from, 6, 4)}
                   </Link>
                   <span className="text-faint">to</span>
-                  <Link href={`/address/${c}/${tt.to}`} className={`${mono} hover:text-accent`}>
+                  <Link prefetch={false} href={`/address/${c}/${tt.to}`} className={`${mono} hover:text-accent`}>
                     {shortHash(tt.to, 6, 4)}
                   </Link>
                 </li>
@@ -199,7 +199,7 @@ function UtxoTx({ r }: { r: UtxoTxResult }) {
                     {rows.map((row, i) => (
                       <li key={i} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
                         {row.address ? (
-                          <Link href={`/address/${r.chain.id}/${row.address}`} className={`${mono} min-w-0 truncate hover:text-accent`} title={row.address}>
+                          <Link prefetch={false} href={`/address/${r.chain.id}/${row.address}`} className={`${mono} min-w-0 truncate hover:text-accent`} title={row.address}>
                             {row.address}
                           </Link>
                         ) : (
@@ -243,7 +243,7 @@ function SolanaTx({ r }: { r: SolanaTxResult }) {
                 <ul className="divide-y divide-line rounded-lg border border-line">
                   {t.balanceChanges.map((b) => (
                     <li key={b.account} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
-                      <Link href={`/address/solana/${b.account}`} className={`${mono} min-w-0 truncate hover:text-accent`}>
+                      <Link prefetch={false} href={`/address/solana/${b.account}`} className={`${mono} min-w-0 truncate hover:text-accent`}>
                         {b.account}
                       </Link>
                       <span className={`shrink-0 font-semibold tabular-nums ${b.deltaLamports < 0 ? 'text-redline' : 'text-accent'}`}>

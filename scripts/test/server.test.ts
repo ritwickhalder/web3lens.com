@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { cached, clearCache } from '../../lib/server/cache';
 import { clientIp, createLimiter, createLookupBudget } from '../../lib/server/rate-limit';
-import { isAutomated, isCrawler } from '../../lib/server/bots';
+import { isAutomated, isCrawler } from '../../lib/bots';
 import { checkAddressQuery, checkEvmAddress, checkEvmTx, checkTxQuery } from '../../lib/validate-query';
 import { checkSanctions } from '../../lib/security/sanctions';
 import { sanitizeSaved, savedId } from '../../lib/saved';

@@ -25,7 +25,20 @@ const nextConfig: NextConfig = {
     ];
   },
 
+  /**
+   * Every result URL is served one prerendered file from the CDN; the browser reads the chain and address from its
+   * URL and calls /api/v1. Rendering them per request cost a function call and a full HTML transfer for each of an
+   * endless set of URLs that crawlers walk (December 2026 usage spike). scripts/test/static-results.test.ts guards it.
+   */
+  async rewrites() {
+    return [
+      { source: '/address/:chain/:address', destination: '/address' },
+      { source: '/tx/:chain/:hash', destination: '/tx' },
+    ];
+  },
+
   async headers() {
+    const noindex = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }];
     return [
       {
         source: '/:path*',
@@ -36,6 +49,10 @@ const nextConfig: NextConfig = {
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
         ],
       },
+      // Per-query result URLs (the page itself is the same static file, so this can't come from its metadata).
+      { source: '/search', has: [{ type: 'query', key: 'q' }], headers: noindex },
+      { source: '/address/:path*', headers: noindex },
+      { source: '/tx/:path*', headers: noindex },
       // Public stats page: reachable by URL, but never indexed or cached.
       {
         source: '/stats23',
@@ -53,6 +70,9 @@ const nextConfig: NextConfig = {
 
   images: {
     formats: ['image/avif', 'image/webp'],
+    // 31 days (default 4 hours): the images are files in public/, so optimising them again is paid for nothing.
+    // Rename an image when its content changes.
+    minimumCacheTTL: 2_678_400,
   },
 };
 

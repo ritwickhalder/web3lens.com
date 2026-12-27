@@ -289,6 +289,8 @@ describe('collections and investigations', async () => {
     const { id } = await r.json();
     const got = await (await inv.GET(req(`/api/investigations/${id}`, { token: ta }), p(id))).json();
     assert.deepEqual(got.investigation.items[0], { q: addr(1), l: 'hot wallet' });
+    const list = await (await invs.GET(req('/api/investigations', { token: ta }))).json();
+    assert.deepEqual(list.investigations.map((x: { title: string; items: number }) => [x.title, x.items]), [['Case 1', 1]], 'the list counts items without returning bodies');
     assert.equal((await inv.GET(req(`/api/investigations/${id}`, { token: await token('b') }), p(id))).status, 404);
     assert.equal((await inv.GET(req('/api/investigations/not-a-uuid', { token: ta }), p('not-a-uuid'))).status, 404);
     for (let i = 0; i < 99; i++) await db.insert(schema.investigations).values({ userId: 'a', title: `x${i}`, body: body.investigation });

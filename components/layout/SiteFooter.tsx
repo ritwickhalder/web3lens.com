@@ -56,7 +56,7 @@ export function SiteFooter() {
           <ul className="space-y-3 text-[15px] font-semibold">
             {[...MAIN_NAV, { label: 'Contact', href: '/contact' }].map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="text-fg/80 hover:text-accent">
+                <Link prefetch={false} href={l.href} className="text-fg/80 hover:text-accent">
                   <T>{l.label}</T>
                 </Link>
               </li>
@@ -71,7 +71,7 @@ export function SiteFooter() {
           <ul className="space-y-3 text-[15px] font-semibold">
             {INFO_LINKS.filter((l) => l.href !== '/about').map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="text-fg/80 hover:text-accent">
+                <Link prefetch={false} href={l.href} className="text-fg/80 hover:text-accent">
                   <T>{l.label}</T>
                 </Link>
               </li>

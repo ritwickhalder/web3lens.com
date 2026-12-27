@@ -149,6 +149,16 @@ export async function usageOf(subject: string, metric: Metric, now = new Date())
   return r?.count ?? 0;
 }
 
+/** Daily counters are only read on their own day; the cron drops the ones older than 90 days. */
+export async function pruneUsage(now = new Date()): Promise<number> {
+  const u = schema.usageCounters;
+  const gone = await getDb()
+    .delete(u)
+    .where(lt(u.windowStart, new Date(dayWindow(now).getTime() - 90 * 86_400_000)))
+    .returning({ s: u.subject });
+  return gone.length;
+}
+
 /* ---- Extension pairing ---- */
 
 export const PAIRING_TTL_MS = 10 * 60_000;

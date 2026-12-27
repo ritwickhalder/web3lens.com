@@ -82,11 +82,13 @@ for (const [path, plan, expect] of CASES) {
   ]) {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     await page.addInitScript(
-      ([t, s]) => {
+      ([t, s, signedIn]) => {
         localStorage.setItem('w3l:theme', JSON.stringify(t));
         localStorage.setItem('w3l:saved', JSON.stringify(s));
+        // As a browser that has signed in before: pages ask /api/me at once (lib/client/account.ts).
+        if (signedIn) localStorage.setItem('w3l:session', '{"s":"in"}');
       },
-      [theme, saved],
+      [theme, saved, plan !== 'signedOut'],
     );
     await mock(page, plan);
     const errors = [];

@@ -11,7 +11,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const BASE = process.argv[2] ?? 'http://localhost:3000';
-// Result pages skip live lookups for headless browsers (lib/server/bots.ts), so present a desktop Chrome UA.
+// Result pages skip live lookups for headless browsers (lib/bots.ts), so present a desktop Chrome UA.
 const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36';
 const PAGES = [
   '/',
@@ -52,7 +52,8 @@ const check = (name, ok, detail = '') => {
   if (!ok) failures.push(name);
 };
 
-const browser = await chromium.launch();
+// Result pages also skip lookups when navigator.webdriver is set.
+const browser = await chromium.launch({ args: ['--disable-blink-features=AutomationControlled'] });
 try {
   for (const [width, label] of [
     [390, 'phone'],
@@ -123,6 +124,7 @@ try {
   await page.waitForSelector('text=Found on Ethereum', { timeout: 30000 }).catch(() => {});
   check('tx locator finds the chain (live)', (await page.textContent('main')).includes('Found on Ethereum'));
   await page.goto(`${BASE}/search?q=1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa&chain=bitcoin`);
+  await page.waitForURL(/\/address\/bitcoin\//, { timeout: 15000 }).catch(() => {});
   check('/search with a chain redirects to the native page', page.url().includes('/address/bitcoin/1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa'));
   // The route streams: a loading skeleton first, then the data.
   await page.waitForSelector('text=Source:', { timeout: 30000 }).catch(() => {});
@@ -132,6 +134,7 @@ try {
   check('risk panel loads and never says safe', main.includes('does not mean it is safe') || main.includes('risk signal'));
 
   await page.goto(`${BASE}/address/ethereum/jesse.base.eth`);
+  await page.waitForSelector('text=jesse.base.eth resolves to this address', { timeout: 30000 }).catch(() => {});
   check('off-chain ENS name resolves via CCIP-read (live)', (await page.textContent('main')).includes('jesse.base.eth resolves to this address'));
 
   // Every Blockscout-backed chain must actually return token data (a provider-side block once broke this silently).

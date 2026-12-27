@@ -198,6 +198,11 @@ describe('quotas', async () => {
     await consumeQuota('u:a', 'crossChain', 10, 10, late);
     assert.equal(await consumeQuota('u:a', 'crossChain', 1, 10, late), null);
     assert.equal(await consumeQuota('u:a', 'crossChain', 1, 10, next), 1);
+    // Counters older than 90 days go; recent ones stay.
+    const { pruneUsage } = await import('../../lib/server/stores');
+    assert.equal(await pruneUsage(next), 0);
+    assert.ok((await pruneUsage(new Date(next.getTime() + 95 * 86_400_000))) > 0);
+    assert.equal(await usageOf('u:a', 'crossChain', next), 0);
   });
 
   test('100 concurrent requests never overshoot the limit', async () => {

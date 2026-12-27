@@ -27,7 +27,7 @@ export default function ExplorerIndex() {
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {chains.map((c) => (
           <li key={c.id}>
-            <Link href={`/explorer/${c.id}`} className="flex items-center gap-3 rounded-xl border border-line bg-ink-2 p-3 transition-colors hover:border-accent/60 hover:bg-ink-3">
+            <Link prefetch={false} href={`/explorer/${c.id}`} className="flex items-center gap-3 rounded-xl border border-line bg-ink-2 p-3 transition-colors hover:border-accent/60 hover:bg-ink-3">
               <ChainGlyph id={c.id} name={c.name} size="lg" />
               <span className="min-w-0">
                 <span className="block truncate font-extrabold">{c.name}</span>

@@ -287,7 +287,7 @@ export function BatchSearch() {
                       <td className="py-2.5 text-right">
                         {d && d.kind !== 'secret' && (
                           <span className="flex justify-end gap-3 font-bold">
-                            <Link href={resultHref(r)} className="text-accent hover:underline">
+                            <Link prefetch={false} href={resultHref(r)} className="text-accent hover:underline">
                               Web3Lens
                             </Link>
                             {link && (

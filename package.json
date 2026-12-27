@@ -18,6 +18,7 @@
     "explorers:check": "node scripts/check-explorers.mjs",
     "chains:audit": "node scripts/audit-chains.mjs --refs --out audit",
     "sanctions:update": "node scripts/update-sanctions.mjs",
+    "usage:guard": "node scripts/check-static-routes.mjs",
     "store:guard": "node scripts/store-metadata-guard.mjs"
   },
   "dependencies": {

@@ -113,7 +113,7 @@ export function Watchlist() {
                       <span className="font-extrabold">{w.label || chain?.name || w.chainId}</span>
                     </p>
                     {href ? (
-                      <Link href={href} className="block break-all font-mono text-[13px] hover:text-accent">
+                      <Link prefetch={false} href={href} className="block break-all font-mono text-[13px] hover:text-accent">
                         {w.address}
                       </Link>
                     ) : (

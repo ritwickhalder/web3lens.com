@@ -1,6 +1,6 @@
 import { accountError, accountJson, accountOptions, isExtensionOrigin, isSameOrigin, readJson } from '@/lib/server/account-http';
 import { balancesFor } from '@/lib/server/batch-balances';
-import { isCrawler } from '@/lib/server/bots';
+import { isCrawler } from '@/lib/bots';
 import { accountsConfigured, billingConfigured } from '@/lib/server/env';
 import { anonSubject, caller } from '@/lib/server/gate';
 import { clientIp, lookupBudget } from '@/lib/server/rate-limit';

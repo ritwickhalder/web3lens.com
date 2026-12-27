@@ -300,6 +300,7 @@ export function SmartSearch({
                 </>
               )}
               <Link
+                prefetch={false}
                 href={searchUrl(detection.normalized, candidates.includes(chain) ? chain.id : undefined)}
                 className="flex items-center gap-1 px-2 text-sm font-bold text-muted hover:text-accent"
               >

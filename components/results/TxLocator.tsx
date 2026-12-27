@@ -34,7 +34,7 @@ export function TxLocator({ hash }: { hash: string }) {
             <ul className="flex flex-wrap gap-2">
               {found.map((r) => (
                 <li key={r.chain.id}>
-                  <Link href={`/tx/${r.chain.id}/${hash}`} className="flex items-center gap-2 rounded-xl border border-accent/60 bg-accent/10 py-2 pl-2 pr-4 text-sm font-extrabold text-accent">
+                  <Link prefetch={false} href={`/tx/${r.chain.id}/${hash}`} className="flex items-center gap-2 rounded-xl border border-accent/60 bg-accent/10 py-2 pl-2 pr-4 text-sm font-extrabold text-accent">
                     <ChainGlyph id={r.chain.id} name={r.chain.name} size="sm" /> Found on {r.chain.name} →
                   </Link>
                 </li>

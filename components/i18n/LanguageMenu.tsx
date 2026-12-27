@@ -3,6 +3,8 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { usePathname } from 'next/navigation';
 import { DEFAULT_LOCALE, LOCALES, LOCALE_META, LOCALIZED_PATHS, localizePath, type Locale } from '@/lib/i18n/config';
+import { prerenderedPath } from '@/lib/result-path';
+import { useMounted } from '@/lib/use-mounted';
 
 const STYLE = {
   /** The corner pill (FloatingLanguageMenu): same trigger, with its own surface since it sits over the page. */
@@ -66,7 +68,10 @@ export function LanguageMenu({
   /** Pill look for the floating corner picker. */
   floating?: boolean;
 }) {
-  const pathname = usePathname() ?? '/';
+  const mounted = useMounted();
+  const browserPath = usePathname() ?? '/';
+  // Result URLs are rewritten to one prerendered page: match its HTML while hydrating, then use the real URL.
+  const pathname = mounted ? browserPath : prerenderedPath(browserPath);
   const page = pagePath(pathname);
   const translated = (LOCALIZED_PATHS as readonly string[]).includes(page);
   // Open state is tied to the page it was opened on, so navigating closes it.

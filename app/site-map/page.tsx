@@ -42,7 +42,7 @@ export default function SiteMapPage() {
             <ul>
               {g.pages.map((page) => (
                 <li key={page.href}>
-                  <Link href={page.href} className="group flex items-baseline justify-between gap-3 rounded-md px-3 py-1.5 hover:bg-ink-3">
+                  <Link prefetch={false} href={page.href} className="group flex items-baseline justify-between gap-3 rounded-md px-3 py-1.5 hover:bg-ink-3">
                     <span className="text-[15px] font-bold text-fg/85 group-hover:text-accent">{page.label}</span>
                     <span className="truncate text-xs font-semibold text-faint">{page.href}</span>
                   </Link>

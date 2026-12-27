@@ -55,7 +55,7 @@ function Row({
           maxLength={80}
           onBlur={(e) => e.target.value !== item.label && upsertSaved({ query: item.query, chainId: item.chainId, label: e.target.value })}
         />
-        <Link href={hrefFor(item)} className="flex items-center gap-2 text-sm hover:text-accent">
+        <Link prefetch={false} href={hrefFor(item)} className="flex items-center gap-2 text-sm hover:text-accent">
           {chain && <ChainGlyph id={chain.id} name={chain.name} size="xs" />}
           <span className="min-w-0 break-all font-mono text-[13px]">{item.query}</span>
         </Link>

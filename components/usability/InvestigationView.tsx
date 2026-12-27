@@ -210,7 +210,7 @@ export function InvestigationView() {
                 </div>
                 {d?.kind !== 'secret' && (
                   <div className="flex items-start gap-3 text-sm font-bold">
-                    <Link href={native ?? searchUrl(item.q, chainId)} className="text-accent hover:underline">
+                    <Link prefetch={false} href={native ?? searchUrl(item.q, chainId)} className="text-accent hover:underline">
                       Web3Lens
                     </Link>
                     {ex && (

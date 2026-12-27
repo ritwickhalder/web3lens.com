@@ -184,8 +184,15 @@ export type InvestigationSummary = { id: string; title: string; items: number; u
 
 export async function listInvestigations(userId: string): Promise<InvestigationSummary[]> {
   const t = schema.investigations;
-  const rows = await getDb().select().from(t).where(eq(t.userId, userId)).orderBy(desc(t.updatedAt)).limit(CAPS.investigations);
-  return rows.map((r) => ({ id: r.id, title: r.title, items: (r.body as Investigation).items?.length ?? 0, updatedAt: r.updatedAt.toISOString() }));
+  // Counted in the database: a body can be 64 KB, and up to 100 of them would be read just for this number.
+  const items = sql<number>`case when jsonb_typeof(${t.body}->'items') = 'array' then jsonb_array_length(${t.body}->'items') else 0 end`.mapWith(Number);
+  const rows = await getDb()
+    .select({ id: t.id, title: t.title, items, updatedAt: t.updatedAt })
+    .from(t)
+    .where(eq(t.userId, userId))
+    .orderBy(desc(t.updatedAt))
+    .limit(CAPS.investigations);
+  return rows.map((r) => ({ ...r, updatedAt: r.updatedAt.toISOString() }));
 }
 
 export async function getInvestigation(userId: string, id: string): Promise<{ id: string; investigation: Investigation; updatedAt: string } | null> {

@@ -56,7 +56,7 @@ export function TxDecoder() {
             </div>
             {net && (
               <p className="mt-4 text-sm font-semibold">
-                <Link href={`/tx/${net.id}/${d.hash}`} className="text-accent hover:underline">
+                <Link prefetch={false} href={`/tx/${net.id}/${d.hash}`} className="text-accent hover:underline">
                   Check whether it is on {net.name} →
                 </Link>
               </p>

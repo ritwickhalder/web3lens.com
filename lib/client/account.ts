@@ -35,14 +35,78 @@ export function planOfState(s: AccountState): { plan: Plan; limits: Limits; sign
   return { plan: 'free', limits: launched ? limitsFor('free') : PRE_LAUNCH_LIMITS, signedIn: false, launched };
 }
 
+/**
+ * What this browser last learned from /api/me, so that most page views need no function call. `in`: ask right away.
+ * `out`: trust it for an hour. Only a display hint: the server checks the session on every account call.
+ */
+const HINT_KEY = 'w3l:session';
+const SIGNED_OUT_TTL_MS = 60 * 60_000;
+const FIRST_CHECK_DELAY_MS = 4000;
+type Hint = { s: 'in' } | { s: 'out'; at: number; billing: boolean };
+
+function readHint(): Hint | null {
+  try {
+    return JSON.parse(localStorage.getItem(HINT_KEY) ?? 'null') as Hint | null;
+  } catch {
+    return null;
+  }
+}
+
+function writeHint(hint: Hint) {
+  try {
+    localStorage.setItem(HINT_KEY, JSON.stringify(hint));
+  } catch {
+    /* storage blocked: every page asks again */
+  }
+}
+
+/** Pages about the account itself always ask the server at once. */
+const ACCOUNT_PAGES = /^\/(?:account|auth|admin|extension\/connect|watchlist|portfolio|(?:[a-z]{2}(?:-[a-z]{2})?\/)?pricing)(?:\/|$)/i;
+
+export type FirstCheck = 'now' | 'signedOut' | 'wait';
+
+/** When a page view should ask /api/me: at once, not at all (known signed out), or once someone is there. */
+export function firstCheck(pathname: string, hint: Hint | null, now = Date.now()): FirstCheck {
+  if (ACCOUNT_PAGES.test(pathname) || hint?.s === 'in') return 'now';
+  if (hint?.s === 'out' && now - hint.at >= 0 && now - hint.at < SIGNED_OUT_TTL_MS) return 'signedOut';
+  return 'wait';
+}
+
+let started = false;
+function firstLoad() {
+  if (started) return;
+  started = true;
+  const hint = readHint();
+  const plan = firstCheck(window.location.pathname, hint);
+  if (plan === 'now') return void refreshAccount();
+  if (plan === 'signedOut') {
+    signedOutBilling = hint?.s === 'out' && hint.billing === true;
+    return queueMicrotask(() => state.status === 'loading' && emit({ status: 'signedOut' }));
+  }
+  // Unknown browser: ask on the first sign of a person, or after a few seconds. Crawlers that run JavaScript load
+  // each page as a new visitor and leave, and used to cost one function call per page.
+  const events = ['pointermove', 'pointerdown', 'keydown', 'scroll', 'touchstart'] as const;
+  const go = () => {
+    window.clearTimeout(timer);
+    for (const e of events) window.removeEventListener(e, go);
+    if (state.status === 'loading') void refreshAccount();
+  };
+  const timer = window.setTimeout(go, FIRST_CHECK_DELAY_MS);
+  for (const e of events) window.addEventListener(e, go, { passive: true });
+}
+
 export function refreshAccount(): Promise<void> {
   inflight ??= fetch('/api/me', { cache: 'no-store', credentials: 'same-origin' })
     .then((r) => (r.ok ? r.json() : null))
     .then((b: (MeResponse & { accounts?: boolean }) | { signedIn: false; accounts?: boolean } | null) => {
       if (!b || b.accounts === false) emit({ status: 'unavailable' });
-      else if (b.signedIn) emit({ status: 'signedIn', me: b as MeResponse });
+      else if (b.signedIn) {
+        writeHint({ s: 'in' });
+        emit({ status: 'signedIn', me: b as MeResponse });
+      }
       else {
         signedOutBilling = (b as { billing?: boolean }).billing === true;
+        writeHint({ s: 'out', at: Date.now(), billing: signedOutBilling });
         emit({ status: 'signedOut' });
       }
     })
@@ -56,7 +120,7 @@ export function refreshAccount(): Promise<void> {
 export const accountStore = {
   subscribe(l: () => void) {
     listeners.add(l);
-    if (listeners.size === 1 && state.status === 'loading') void refreshAccount();
+    if (state.status === 'loading') firstLoad();
     return () => listeners.delete(l);
   },
   getSnapshot: () => state,
@@ -78,6 +142,8 @@ export async function signInWithGoogle(returnTo: string): Promise<boolean> {
   const h = 640;
   const left = Math.max(0, window.screenX + (window.outerWidth - w) / 2);
   const top = Math.max(0, window.screenY + (window.outerHeight - h) / 2.5);
+  // The page that Google returns to must ask the server, whatever this browser remembered.
+  writeHint({ s: 'in' });
   // Opened synchronously inside the click: popup blockers only allow that.
   const popup = window.open('', 'w3l-google-sign-in', `width=${w},height=${h},left=${Math.round(left)},top=${Math.round(top)}`);
   const client = await loadAuthClient().catch(() => null);

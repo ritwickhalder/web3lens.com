@@ -1,6 +1,7 @@
 import { timingSafeEqual } from 'node:crypto';
 import { sendDigests } from '@/lib/server/alert-mail';
 import { accountsConfigured } from '@/lib/server/env';
+import { pruneUsage } from '@/lib/server/stores';
 import { pruneAlerts, runDueChecks } from '@/lib/server/watch-store';
 import { trackRoute } from '@/lib/health/core';
 
@@ -14,7 +15,7 @@ function authorized(request: Request): boolean {
 }
 
 /**
- * Vercel Cron (vercel.json): checks due watches, emails digests and prunes alerts older than 90 days. Vercel sends
+ * Vercel Cron (vercel.json): checks due watches, emails digests and prunes alerts and quota counters older than 90 days. Vercel sends
  * `Authorization: Bearer $CRON_SECRET`; anything else is 401.
  */
 export const GET = trackRoute('watch_checks', handleGET);
@@ -25,5 +26,6 @@ async function handleGET(request: Request) {
   const checks = await runDueChecks();
   const mail = await sendDigests();
   const pruned = await pruneAlerts();
+  await pruneUsage();
   return Response.json({ ok: true, checks, mail, pruned }, { headers: { 'cache-control': 'no-store' } });
 }

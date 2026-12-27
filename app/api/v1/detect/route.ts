@@ -24,3 +24,5 @@ export function GET(request: Request) {
 }
 
 export const OPTIONS = options;
+/** Hung providers must not hold the function (and its memory) for Vercel's 300 s default. */
+export const maxDuration = 30;

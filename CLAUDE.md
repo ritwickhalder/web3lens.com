@@ -45,6 +45,19 @@ Package and architecture choices follow `D:\SuperSessionManager` (see its `AI_CO
 - Shared, browser-safe logic (detection, codecs, ABI, tools, batch, saved/prefs shapes) stays free of Node and
   React so the extensions bundle the same files.
 
+## Vercel usage
+
+- Result pages (`/address/…`, `/tx/…`, `/search?q=…`) are one prerendered file each: rewrites in `next.config.ts` map
+  every URL to it and the browser reads the URL and calls `/api/v1`. Never render them per request: they are an endless,
+  interlinked set of URLs, and crawlers turned that into 800+ GB-hours of function memory in December 2026.
+- Every page is static except the list in `scripts/check-static-routes.mjs` (`npm run usage:guard`, run by CI after the
+  build; add the site's URL to check the live CDN too). Don't use `headers()`, `cookies()` or `searchParams` in a page or
+  layout. New `/api/v1` routes need a `maxDuration` and CDN cache headers.
+- Links to result pages, and long lists of links, use `prefetch={false}`. `/api/me` is asked only when needed
+  (`firstCheck` in `lib/client/account.ts`).
+- Floods show up as `[traffic]` warnings in Vercel's logs and as the `traffic` component on `/health23`
+  (`lib/server/traffic.ts`).
+
 ## Accounts and Pro
 
 - Optional Google sign-in (Better Auth), Neon Postgres (Drizzle, `lib/db/schema.ts`, SQL in `drizzle/`), Paddle Billing.

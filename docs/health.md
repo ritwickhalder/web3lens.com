@@ -27,6 +27,7 @@ This site reports its own health to the owner's central dashboard at https://rit
 | id | Component | Kind | Judged by | Settings |
 | --- | --- | --- | --- | --- |
 | `lookup_api` | Lookup API (/api/v1) | Internal API | real use | — |
+| `traffic` | Lookup API traffic (degraded at 600+ calls in 10 minutes on one instance; also logged as `[traffic]` with the busiest user agents) | Internal API | probe (in memory) | — |
 | `database` | Neon Postgres | Database | probe | `DATABASE_URL` |
 | `auth` | Sign-in (Better Auth + Google) | Configuration | config | `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` |
 | `watch_checks` | Watchlist checks (cron) | Internal API | real use | `CRON_SECRET` |

@@ -3,9 +3,10 @@
  * without host permissions), CDN caching headers and JSON errors.
  */
 import { checkApiKey } from '@/lib/server/api-keys';
-import { isCrawler } from '@/lib/server/bots';
+import { isCrawler } from '@/lib/bots';
 import { LookupError } from '@/lib/server/lookup';
 import { clientIp, lookupBudget } from '@/lib/server/rate-limit';
+import { recordTraffic } from '@/lib/server/traffic';
 import { track } from '@/lib/health/core';
 
 export const CORS_HEADERS: Record<string, string> = {
@@ -41,6 +42,7 @@ export function options() {
  * budget. With `x-api-key` (Pro): the key's daily quota instead, rate-limit headers, and a private response.
  */
 export async function handle(request: Request, fn: (params: URLSearchParams) => Promise<Response>): Promise<Response> {
+  recordTraffic(request.headers.get('user-agent'));
   // Every lookup answer is recorded for /health23 (ritwick.com/health23); only 5xx count as failures.
   return track('lookup_api', () => handleOnce(request, fn), (res) => res.status >= 500 && `HTTP ${res.status}`);
 }

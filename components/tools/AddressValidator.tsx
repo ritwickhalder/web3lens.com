@@ -57,7 +57,7 @@ export function AddressValidator() {
                       {d.chains.slice(0, 14).map((c) => {
                         const chain = getChain(c);
                         return chain ? (
-                          <Link key={c} href={searchUrl(d.normalized, c)} className="flex items-center gap-1.5 rounded-full border border-line py-1 pl-1 pr-3 text-sm font-semibold hover:border-accent">
+                          <Link prefetch={false} key={c} href={searchUrl(d.normalized, c)} className="flex items-center gap-1.5 rounded-full border border-line py-1 pl-1 pr-3 text-sm font-semibold hover:border-accent">
                             <ChainGlyph id={c} name={chain.name} size="xs" /> {chain.name}
                           </Link>
                         ) : null;

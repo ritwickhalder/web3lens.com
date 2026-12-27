@@ -172,7 +172,7 @@ export function Portfolio() {
                 return (
                   <li key={r.address} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                     <span className="min-w-0">
-                      <Link href={`/address/ethereum/${r.address}`} className="block font-bold hover:text-accent">
+                      <Link prefetch={false} href={`/address/ethereum/${r.address}`} className="block font-bold hover:text-accent">
                         {r.label || shortHash(r.address, 10, 8)}
                       </Link>
                       <span className="font-mono text-[13px] text-muted">{shortHash(r.address, 10, 8)}</span>

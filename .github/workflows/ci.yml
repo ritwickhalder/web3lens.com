@@ -26,3 +26,5 @@ jobs:
       - name: Firefox add-on lint (web-ext)
         run: npm run ext:lint:firefox
       - run: npm run build
+      - name: Only listed pages render per request (Vercel usage)
+        run: npm run usage:guard

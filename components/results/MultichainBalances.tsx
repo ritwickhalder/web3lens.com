@@ -1,28 +1,19 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
 import { ChainGlyph } from '@/components/search/ChainGlyph';
-import { apiGet } from '@/lib/api-client';
+import { useNearViewport } from '@/components/results/result-hooks';
+import { useApi } from '@/components/results/useApi';
 import { formatAmount, formatUsd } from '@/lib/format';
 import type { MultichainResult } from '@/lib/lookup-types';
 
-type State = { status: 'loading' } | { status: 'error'; error: string } | { status: 'ok'; data: MultichainResult };
-
-/** The same 0x address on every supported EVM chain. Loads after the page so the page itself stays fast. */
+/** The same 0x address on every supported EVM chain. Loads when scrolled near: it asks 11 chains. */
 export function MultichainBalances({ address, current }: { address: string; current?: string }) {
-  const [state, setState] = useState<State>({ status: 'loading' });
-
-  useEffect(() => {
-    const ctrl = new AbortController();
-    apiGet<MultichainResult>('multichain', { q: address }, ctrl.signal)
-      .then((data) => setState({ status: 'ok', data }))
-      .catch((e: Error) => e.name !== 'AbortError' && setState({ status: 'error', error: e.message }));
-    return () => ctrl.abort();
-  }, [address]);
+  const { ref, near } = useNearViewport<HTMLElement>();
+  const state = useApi<MultichainResult>('multichain', { q: address }, near);
 
   return (
-    <section className="min-w-0 rounded-2xl border border-line bg-ink-2 p-5 sm:p-6">
+    <section ref={ref} className="min-w-0 rounded-2xl border border-line bg-ink-2 p-5 sm:p-6">
       <h2 className="mb-4 text-lg font-extrabold tracking-tight">Same address on other EVM chains</h2>
       {state.status === 'loading' && <p className="animate-pulse text-sm font-semibold text-muted">Checking 11 chains…</p>}
       {state.status === 'error' && <p className="text-sm font-semibold text-redline">Unavailable: {state.error}</p>}
@@ -34,6 +25,7 @@ export function MultichainBalances({ address, current }: { address: string; curr
               return (
                 <li key={row.chain.id}>
                   <Link
+                    prefetch={false}
                     href={`/address/${row.chain.id}/${address}`}
                     aria-current={row.chain.id === current ? 'page' : undefined}
                     className={`flex items-center gap-3 rounded-xl border p-3 transition-colors hover:border-accent/60 aria-[current=page]:border-accent ${active ? 'border-line-strong bg-ink-3' : 'border-line bg-ink'}`}

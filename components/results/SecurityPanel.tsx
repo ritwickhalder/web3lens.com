@@ -2,28 +2,12 @@
 
 import { ShieldWarning, ShieldCheck, Warning } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { apiGet } from '@/lib/api-client';
+import { useState } from 'react';
+import { useApi } from '@/components/results/useApi';
 import { formatAmount, formatUtc, shortHash } from '@/lib/format';
 import type { ApprovalsResult, SecurityReport, Section } from '@/lib/lookup-types';
 
-type Load<T> = { status: 'loading' } | { status: 'error'; error: string } | { status: 'ok'; data: T };
-
 const mono = 'font-mono text-[13px] font-medium';
-
-function useApi<T>(path: string, params: Record<string, string>, enabled = true): Load<T> {
-  const [state, setState] = useState<Load<T>>({ status: 'loading' });
-  const key = JSON.stringify(params);
-  useEffect(() => {
-    if (!enabled) return;
-    const ctrl = new AbortController();
-    apiGet<T>(path, JSON.parse(key), ctrl.signal)
-      .then((data) => setState({ status: 'ok', data }))
-      .catch((e: Error) => e.name !== 'AbortError' && setState({ status: 'error', error: e.message }));
-    return () => ctrl.abort();
-  }, [path, key, enabled]);
-  return state;
-}
 
 function Row({ label, children, tone = 'neutral' }: { label: string; children: React.ReactNode; tone?: 'neutral' | 'danger' | 'warn' }) {
   return (
@@ -46,7 +30,7 @@ function sec<T>(s: Section<T>, render: (d: T) => React.ReactNode) {
 
 function AddressLink({ chain, a }: { chain: string; a: string }) {
   return (
-    <Link href={`/address/${chain}/${a}`} className={`${mono} hover:text-accent`} title={a}>
+    <Link prefetch={false} href={`/address/${chain}/${a}`} className={`${mono} hover:text-accent`} title={a}>
       {shortHash(a, 6, 4)}
     </Link>
   );
