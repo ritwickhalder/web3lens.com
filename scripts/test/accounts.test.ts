@@ -323,11 +323,16 @@ describe('Paddle webhook', async () => {
   describe('owner new-sale email', async () => {
     const { setMailerForTests } = await import('../../lib/server/mailer');
     const { paymentNotifyRecipients, resendUnsentPaymentNotifications } = await import('../../lib/server/payment-notify');
+    const { LIMITS } = await import('../../lib/entitlements');
     type Mail = { to: string; subject: string; text: string };
+    // Mail to the buyer (the thank-you) is kept apart from the owner's.
     const sent: Mail[] = [];
+    const thanks: Mail[] = [];
+    const keep = (m: Mail) => void (m.to === 'buyer@example.com' ? thanks : sent).push(m);
     let failNext = 0;
     beforeEach(() => {
       sent.length = 0;
+      thanks.length = 0;
       failNext = 0;
       delete process.env.PAYMENT_NOTIFY_TO;
       setMailerForTests({
@@ -336,7 +341,7 @@ describe('Paddle webhook', async () => {
             failNext--;
             throw new Error('SMTP down');
           }
-          sent.push(m);
+          keep(m);
         },
       });
     });
@@ -383,6 +388,30 @@ describe('Paddle webhook', async () => {
       assert.match(sent[1].subject, /Lifetime/);
     });
 
+    test('the buyer is thanked once per purchase, never for renewals or when the owner email is a duplicate', async () => {
+      await makeUser('buyer');
+      // The same sale delivered twice at the same moment, with the subscription events Paddle sends alongside it.
+      const sub = JSON.stringify(event('subscription.activated', subData()));
+      await Promise.all([deliver(firstPayment()), deliver(firstPayment()), post(sub, sign(sub))]);
+      await deliver(firstPayment({ id: 'txn_renew', origin: 'subscription_recurring' }));
+      assert.equal(thanks.length, 1);
+      assert.match(thanks[0].subject, /Thank you for going Pro/);
+      assert.match(thanks[0].text, /Pro Monthly/);
+      assert.match(thanks[0].text, new RegExp(`up to ${LIMITS.pro.batch} addresses`));
+      await deliver(firstPayment({ id: 'txn_life', subscription_id: null, items: [{ price: { id: PRICES.lifetime } }] }));
+      assert.equal(thanks.length, 2);
+      assert.match(thanks[1].text, /Pro Lifetime/);
+    });
+
+    test('a purchase without a known account, or a failing thank-you, never breaks the webhook', async () => {
+      assert.equal((await deliver(firstPayment({ custom_data: null }))).notified, 'sent');
+      assert.equal(thanks.length, 0);
+      await makeUser('buyer');
+      setMailerForTests({ sendMail: async (m) => { if (m.to === 'buyer@example.com') throw new Error('SMTP down'); keep(m); } });
+      const r = await deliver(firstPayment({ id: 'txn_two' }));
+      assert.deepEqual([r.ok, r.notified], [true, 'sent']);
+    });
+
     test('a failed send is retried by the cron exactly once', async () => {
       await makeUser('buyer');
       failNext = 1;
@@ -399,7 +428,7 @@ describe('Paddle webhook', async () => {
       await makeUser('buyer');
       setMailerForTests(null);
       assert.equal((await deliver(firstPayment())).notified, 'skipped');
-      setMailerForTests({ sendMail: async (m) => void sent.push(m) });
+      setMailerForTests({ sendMail: async (m) => keep(m) });
       assert.equal(await resendUnsentPaymentNotifications(), 1);
       assert.equal(sent.length, 1);
     });
