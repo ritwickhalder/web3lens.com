@@ -56,7 +56,7 @@ Package and architecture choices follow `D:\SuperSessionManager` (see its `AI_CO
 - Links to result pages, and long lists of links, use `prefetch={false}`. `/api/me` is asked only when needed
   (`firstCheck` in `lib/client/account.ts`).
 - Floods show up as `[traffic]` warnings in Vercel's logs and as the `traffic` component on `/health23`
-  (`lib/server/traffic.ts`).
+  (`lib/server/traffic.ts`). `/health23` must keep the same `maxDuration` as the lookup routes, or it can't see them.
 
 ## Accounts and Pro
 

@@ -43,6 +43,11 @@ test('every lookup route caps its duration', () => {
   }
 });
 
+test('/health23 runs in the same function as the lookup routes it reports on', () => {
+  const limit = (f: string) => /export const maxDuration = (\d+);/.exec(readFileSync(f, 'utf8'))?.[1];
+  for (const r of ['address', 'tx', 'multichain', 'security', 'gas']) assert.equal(limit('app/health23/route.ts'), limit(`app/api/v1/${r}/route.ts`), r);
+});
+
 test('result URLs are read from the path', () => {
   assert.deepEqual(parseResultPath('/address/ethereum/vitalik.eth', 'address'), { chainId: 'ethereum', raw: 'vitalik.eth' });
   assert.deepEqual(parseResultPath('/address/bitcoin/a%20b/', 'address'), { chainId: 'bitcoin', raw: 'a b' });

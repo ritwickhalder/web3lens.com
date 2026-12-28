@@ -18,6 +18,8 @@ This site reports its own health to the owner's central dashboard at https://rit
 
 ## How components are judged
 
+Calls are counted in memory, so the report sees only its own function instance. `/health23` therefore keeps the same `maxDuration` as the `/api/v1` lookup routes (tested), which makes Vercel bundle them into one function. Routes with another limit (`approvals`, `batch/balances`, the crons, the Paddle webhook) run elsewhere, and so may other instances under heavy load: for those, search Vercel's logs for `[traffic]`.
+
 - **The database** gets a cheap probe (`select 1` or a zero-row select). It never reads or writes user data.
 - **Third-party services are never called just to be checked.** Their status comes from real calls recorded at the integration's choke point (`track`, `recordUsage`, `trackRoute`, `trackMailer`) over a rolling 30-minute window:
   - 3 failures in a row: down

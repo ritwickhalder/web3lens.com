@@ -9,7 +9,9 @@ import { healthResponse } from "@/lib/health/core";
  */
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-export const maxDuration = 15;
+// Same limit as the /api/v1 lookup routes on purpose: Vercel bundles routes with equal settings into one function, and
+// the report can only see calls recorded in its own process. With another value it always says "no calls".
+export const maxDuration = 30;
 
 export function GET(req: Request) {
   return healthResponse(req, HEALTH);
