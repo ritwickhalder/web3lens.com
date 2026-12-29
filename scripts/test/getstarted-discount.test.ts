@@ -18,6 +18,8 @@ import {
   type CheckoutPriceFacts,
 } from '../../lib/getstarted-discount'
 import { factsFromPaddlePrice } from '../../lib/getstarted-discount'
+import { normalizeCheckoutDiscount } from '../../lib/checkout-discounts'
+import { PROMO_CAMPAIGNS, PROMO_CODES, activePromo } from '../../lib/promo'
 
 /** A price as Paddle.js PricePreview returns it (lineItems[].price). */
 const paddlePrice = (amount: string, billingCycle: { interval: string; frequency: number } | null, currencyCode = 'USD') => ({
@@ -26,8 +28,8 @@ const paddlePrice = (amount: string, billingCycle: { interval: string; frequency
   billingCycle,
   taxMode: 'external',
 })
-// Web3Lens has no ?discount= offers yet; the resolver would still send one alone.
-const OTHER_CODES = ['SOMEOFFER']
+// The ?discount= allowlist (lib/checkout-discounts.ts).
+const OTHER_CODES = [...PROMO_CODES]
 
 const monthly = (unitAmount: number, frequency = 1, currency = 'USD'): CheckoutPriceFacts => ({
   unitAmount,
@@ -92,9 +94,10 @@ describe('discount code a checkout opens with', () => {
     }
   })
 
-  it('the checkout asks Paddle for the price and passes no URL-supplied code', () => {
+  it('the checkout asks Paddle for the price and passes only an allowlisted URL code', () => {
     const src = readFileSync(path.join(__dirname, '../../lib/client/paddle.ts'), 'utf8')
-    assert.match(src, /resolveCheckoutDiscountCode\(await paddlePriceFacts\(p, prep\.priceId\), null\)/)
+    assert.match(src, /resolveCheckoutDiscountCode\(await paddlePriceFacts\(p, prep\.priceId\), urlDiscount\(\)\)/)
+    assert.match(src, /urlDiscount = \(\) => normalizeCheckoutDiscount\(/)
     assert.match(src, /\.\.\.\(checkoutDiscount \? \{ discountCode: checkoutDiscount \} : \{\}\)/)
   })
 
@@ -107,6 +110,22 @@ describe('discount code a checkout opens with', () => {
     assert.equal(getStartedEnabled('0'), false)
     assert.equal(resolveCheckoutDiscountCode(m, null, false), undefined)
     for (const code of OTHER_CODES) assert.equal(resolveCheckoutDiscountCode(m, code, false), code)
+  })
+})
+
+describe('sale codes (lib/promo.ts)', () => {
+  it('New Year 2027 runs through 5 January 2027 23:59:59 UTC', () => {
+    assert.equal(activePromo(Date.UTC(2027, 0, 5, 23, 59, 59))?.code, 'HNY2027')
+    assert.equal(activePromo(Date.UTC(2027, 0, 6)), null)
+  })
+
+  it('a code is forwarded only while its campaign runs, and nothing else ever is', () => {
+    for (const c of PROMO_CAMPAIGNS) {
+      assert.equal(normalizeCheckoutDiscount(` ${c.code.toLowerCase()} `, c.startsAt), c.code)
+      assert.equal(normalizeCheckoutDiscount(c.code, c.startsAt - 1), null)
+      assert.equal(normalizeCheckoutDiscount(c.code, c.endsAt), null)
+    }
+    for (const bad of ['SOMEOFFER', GETSTARTED_DISCOUNT_CODE, '', null, undefined]) assert.equal(normalizeCheckoutDiscount(bad, Date.UTC(2027, 0, 1)), null)
   })
 })
 

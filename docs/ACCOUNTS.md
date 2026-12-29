@@ -78,6 +78,9 @@ setting in Paddle; subscription and entitlement handling is unchanged. Create th
 (percentage 10, enabled for checkout, restricted to the monthly price). Off switch: `NEXT_PUBLIC_GETSTARTED_DISCOUNT=off`.
 Read-only live check: `PADDLE_API_KEY=… node scripts/verify-getstarted-discount.mjs --eligible <monthly> --ineligible <yearly>,<lifetime>`.
 
+**Sale codes** (2026-12-29): `/pricing?discount=CODE` (from the Promo Popup, [PROMO-POPUP.md](PROMO-POPUP.md)) is sent to Paddle in place of
+GETSTARTED, on every plan, only while that campaign in `lib/promo.ts` is running (`lib/checkout-discounts.ts`).
+
 | Event | Effect |
 |---|---|
 | `subscription.created/activated/updated/resumed` (active, trialing) | Pro until `current_billing_period.ends_at`. |

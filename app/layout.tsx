@@ -1,6 +1,7 @@
 import { GoogleAnalytics } from '@next/third-parties/google';
 import type { Metadata, Viewport } from 'next';
 import { IBM_Plex_Mono, Manrope } from 'next/font/google';
+import { PromoSale } from '@/components/PromoSale';
 import { SyncAgent } from '@/components/account/SyncAgent';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SiteHeader } from '@/components/layout/SiteHeader';
@@ -71,6 +72,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </div>
         <SiteFooter />
         <SyncAgent />
+        <PromoSale />
       </body>
       {gaId && <GoogleAnalytics gaId={gaId} />}
     </html>

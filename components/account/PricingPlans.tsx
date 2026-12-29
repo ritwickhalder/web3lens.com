@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { btnCls, ErrorText, ghostBtnCls } from '@/components/tools/ui';
 import { accountStore, signInWithGoogle } from '@/lib/client/account';
-import { billingLive, loadPaddle, openCheckout, PRICE_IDS, type PlanChoice } from '@/lib/client/paddle';
+import { billingLive, loadPaddle, openCheckout, PRICE_IDS, urlDiscount, type PlanChoice } from '@/lib/client/paddle';
 import { LIMITS } from '@/lib/entitlements';
 import { useLocale, useTx } from '@/lib/i18n/client';
 import { formatNumber, localizePath } from '@/lib/i18n/config';
@@ -88,8 +88,9 @@ export function PricingPlans() {
     setBusy(plan);
     try {
       if (account.status !== 'signedIn') {
-        // Come back to this page in this language after signing in.
-        const ok = await signInWithGoogle(localizePath('/pricing', locale));
+        // Come back to this page in this language, with its sale code, after signing in.
+        const code = urlDiscount();
+        const ok = await signInWithGoogle(localizePath(code ? `/pricing?discount=${code}` : '/pricing', locale));
         if (!ok) return;
       }
       await openCheckout(plan);
