@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { SITE } from '@/config/site';
 
-const DEFAULT_IMAGE = { url: '/opengraph-image', width: 1200, height: 630, alt: 'Web3Lens: look up anything, on any chain' };
+export const DEFAULT_IMAGE = { url: '/share.png', width: 1200, height: 630, alt: 'Web3Lens: look up anything, on any chain' };
 
 /**
  * Per-page metadata with canonical URL, Open Graph and Twitter tags filled in. Open Graph and Twitter are set in

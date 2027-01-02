@@ -2,13 +2,14 @@ import { ImageResponse } from 'next/og';
 import { SITE } from '@/config/site';
 import { CHAIN_COUNT_LABEL } from '@/lib/chains';
 
-export const alt = 'Web3Lens: look up anything, on any chain';
-export const size = { width: 1200, height: 630 };
-export const contentType = 'image/png';
+/** The site's social image, drawn at build time. Not Next.js's opengraph-image file:
+ * that address has no extension, and Googlebot files it as a web page ("Crawled - currently not indexed").
+ */
+export const dynamic = 'force-static';
 
 const GRID = 'rgba(79,209,255,0.08)';
 
-export default function OpenGraphImage() {
+export function GET() {
   return new ImageResponse(
     (
       <div
@@ -39,6 +40,6 @@ export default function OpenGraphImage() {
         </div>
       </div>
     ),
-    size,
+    { width: 1200, height: 630 },
   );
 }

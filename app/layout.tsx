@@ -7,6 +7,7 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { SITE } from '@/config/site';
+import { DEFAULT_IMAGE } from '@/lib/metadata';
 import { author, organization, website } from '@/lib/structured-data';
 import { THEME_INIT_SCRIPT } from '@/lib/theme';
 import './globals.css';
@@ -30,6 +31,7 @@ export const metadata: Metadata = {
     locale: 'en_US',
     title: `${SITE.domain} - Blockchain Explorer | Blockchain Search Engine`,
     description: SITE.shortDescription,
+    images: [DEFAULT_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
@@ -37,6 +39,7 @@ export const metadata: Metadata = {
     creator: SITE.twitter,
     title: `${SITE.domain} - Blockchain Explorer | Blockchain Search Engine`,
     description: SITE.shortDescription,
+    images: [DEFAULT_IMAGE],
   },
   other: { 'fb:admins': '100001229952787' },
 };

@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props) {
     title: post.seoTitle,
     description: post.description,
     path: `/blog/${post.slug}`,
-    image: { url: `/blog/${post.slug}/opengraph-image`, alt: post.title },
+    image: { url: `/blog/${post.slug}/share.png`, alt: post.title },
     article: {
       publishedTime: post.date,
       modifiedTime: post.updated,

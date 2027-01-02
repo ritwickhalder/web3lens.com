@@ -3,9 +3,8 @@ import { getCategory } from '@/config/blog';
 import { SITE } from '@/config/site';
 import { getAllPosts, getPost } from '@/lib/blog/posts';
 
-export const alt = 'Web3Lens blog article';
-export const size = { width: 1200, height: 630 };
-export const contentType = 'image/png';
+export const dynamic = 'force-static';
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   return getAllPosts().map((p) => ({ slug: p.slug }));
@@ -13,8 +12,8 @@ export function generateStaticParams() {
 
 const GRID = 'rgba(79,209,255,0.08)';
 
-/** Per-article social image: category, headline and reading time on the site's blueprint background. */
-export default async function PostImage({ params }: { params: Promise<{ slug: string }> }) {
+/** Per-article social image: category, headline and reading time on the site's blueprint background (see app/share.png). */
+export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const post = getPost((await params).slug);
   const title = post?.title ?? 'Web3Lens Blog';
   return new ImageResponse(
@@ -45,6 +44,6 @@ export default async function PostImage({ params }: { params: Promise<{ slug: st
         </div>
       </div>
     ),
-    size,
+    { width: 1200, height: 630 },
   );
 }

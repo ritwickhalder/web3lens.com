@@ -22,6 +22,9 @@ const nextConfig: NextConfig = {
     // (an apex → www rule here made the two loop).
     return [
       ...Object.entries(LEGACY_PAGES).map(([source, destination]) => ({ source, destination, permanent: true })),
+      // The social images' addresses before January 2027, which Google and shared links still know.
+      { source: '/:card(opengraph-image|twitter-image)', destination: '/share.png', permanent: true },
+      { source: '/blog/:slug/:card(opengraph-image|twitter-image)', destination: '/blog/:slug/share.png', permanent: true },
     ];
   },
 
@@ -53,6 +56,9 @@ const nextConfig: NextConfig = {
       { source: '/search', has: [{ type: 'query', key: 'q' }], headers: noindex },
       { source: '/address/:path*', headers: noindex },
       { source: '/tx/:path*', headers: noindex },
+      // Build files (JS, CSS, fonts): Googlebot fetches them to render pages, then can list them as "Crawled - currently
+      // not indexed". noindex keeps them out; a robots.txt block would break rendering.
+      { source: '/_next/static/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] },
       // Public stats page: reachable by URL, but never indexed or cached.
       {
         source: '/stats23',

@@ -107,7 +107,7 @@ export function blogPosting(p: {
     description: p.description,
     url,
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },
-    image: [`${url}/opengraph-image`],
+    image: [`${url}/share.png`],
     datePublished: p.date,
     dateModified: p.updated,
     author: { '@id': AUTHOR_ID, '@type': 'Person', name: SITE.author.name, url: SITE.author.github },
